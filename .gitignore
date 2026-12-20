@@ -1,0 +1,11 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+
+# macOS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
