@@ -18,11 +18,11 @@
 
 ## Current Focus & Next Actions
 
-- **Active Step:** [Step 01: Foundation](steps/01-foundation.md#9-trackable-step-by-step-checklist)
+- **Active Step:** [Step 01: Foundation](steps/01-foundation.md#9-trackable-step-by-step-checklist) — **Code & Docs Complete** (only physical device provisioning + video clip capture + CI remote run remain)
 - **Next 3 Concrete Actions:**
-  1. `[ ]` **1.1** Lock and document the 7 Week 1–2 architectural decisions in `docs/decisions/01..07-*.md`.
-  2. `[ ]` **1.2** Implement `core/common/` (`log.h/.cpp`, `status.h`, `math.h`, `memory.h`) and unit tests.
-  3. `[ ]` **1.3** Expand `core/api/far.h` and `core/api/far.cpp` to full C ABI v0 + 7 ABI rule tests.
+  1. `[ ]` **Ops:** Provision 5 physical Android devices (`docs/device-lab.md`) and capture 8 test video clips (`tests/datasets/README.md`).
+  2. `[ ]` **CI:** Fix GitHub credentials and push `main` to trigger `.github/workflows/ci.yml` (Host + Sanitizers + Android 16 KB).
+  3. `[ ]` **Step 02:** Begin [02-android-render.md](steps/02-android-render.md) (`gpu/gles/` + `core/render/` + Android CameraX JNI preview) once Step 01 exit criteria are signed off.
 
 ---
 
@@ -61,10 +61,13 @@
 
 | Area | Current State | Notes |
 |---|---|---|
-| `CMakeLists.txt` | C++17, hidden visibility, `far_core`, `far_core_tests` | Needs modular sub-targets, sanitizers, Android NDK 16 KB alignment |
-| `core/api/far.h`, `far.cpp` | `far_version_t`, `far_config_t`, `create/destroy`, `get_last_error` | Needs full C ABI v0 (`far_frame_t`, `far_texture_t`, `process`, beauty/effects) |
-| `tests/test_far_api.cpp` | 6 smoke tests | Needs full C ABI v0, `core/common/`, and TSan tests |
-| `core/common/`, `gpu/`, `models/`, `tools/` | `.gitkeep` placeholders | Ready for Step 1 implementation |
+| `CMakeLists.txt`, `CMakePresets.json` | **Modular targets** (`far_common`, `far_core`), ASan/UBSan, TSan, Android 16 KB | Verified `host-asan-ubsan`, `host-tsan`, `host-release-shared` |
+| `core/api/far.h`, `far.cpp` | **Full C ABI v0** (`far_frame_t`, `far_texture_t`, `process`, `release_gpu`, beauty, effects) | Verified by `far_core_tests` |
+| `tests/test_far_api.cpp` | **8 test suites** (including thread-safe setters & frame validation) | Also `far_common_tests` for `core/common/` |
+| `core/common/` | **Implemented** (`log`, `status`, `math`, `memory`) | Unit tested via `far_common_tests` |
+| `gpu/gpu_device.h` | **Interface stub + UV/NDC contract** | Ready for GLES (Step 02) & Metal (Step 07) |
+| `models/licenses/` | **3 MediaPipe POC models registered** (`manifest.json` + `APACHE-2.0.txt`) | `check_model_licenses.py` passes (3 entries) |
+| `docs/` & `tests/datasets/` | **`device-lab.md`, `performance-targets.md`, `datasets/README.md` ready** | Hardware provisioning & MP4 capture pending |
 
 ---
 
@@ -74,3 +77,8 @@
 |---|---|---|---|
 | 2026-12-20 | Setup | Created monorepo skeleton, `CMakeLists.txt`, initial `far.h`/`far.cpp`, architecture doc, and Step 1 plan | `CMakeLists.txt`, `core/api/*`, `tests/test_far_api.cpp`, `docs/face-ar-sdk-technical-architecture.md`, `docs/step-1-foundation-plan.md` |
 | 2026-12-20 | Tracking | Set up clean serial doc convention (`00-PROGRESS.md`, `01-TECHNICAL-ARCHITECTURE.md`, `steps/01..12.md`) and updated `README.md` | `docs/00-PROGRESS.md`, `docs/01-TECHNICAL-ARCHITECTURE.md`, `docs/steps/01..12.md`, `README.md` |
+| 2026-12-20 | Step 01.1 & 01.2 | Locked 7 architectural decisions (`docs/decisions/01..07.md`); implemented `core/common/` (`log`, `status`, `math`, `memory`) + `tests/test_common.cpp` (`ctest` 2/2 passed) | `docs/decisions/*`, `core/common/*`, `tests/test_common.cpp`, `CMakeLists.txt`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |
+| 2026-12-20 | Step 01.3 & 01.4 | Implemented full C ABI v0 (`far_frame_t`, `far_texture_t`, `process`, `release_gpu`, beauty, effects), `gpu/gpu_device.h` + UV/NDC contract, expanded `tests/test_far_api.cpp` (`ctest` 2/2 passed) | `core/api/far.h`, `core/api/far.cpp`, `core/common/status.h`, `gpu/gpu_device.h`, `tests/test_far_api.cpp`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |
+| 2026-12-20 | Step 01.5 | Modularized `CMakeLists.txt`, added `CMakePresets.json` (ASan/UBSan, TSan, Android 16 KB), `tools/check_core_isolation.py`, `tools/check_model_licenses.py`, `.github/workflows/ci.yml`; verified sanitizers + Release shared (`ctest` 2/2 passed, 0 warnings) | `CMakeLists.txt`, `CMakePresets.json`, `.clang-format`, `.github/workflows/ci.yml`, `tools/check_*.py`, `models/licenses/manifest.json`, `tests/test_common.cpp`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |
+| 2026-12-20 | Step 01.6 | Locked `docs/performance-targets.md` thresholds; built `tools/benchmark/main.cpp` (`far_benchmark`) with text/JSON/CSV latency & RSS reporting | `docs/performance-targets.md`, `tools/benchmark/main.cpp`, `CMakeLists.txt`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |
+| 2026-12-20 | Step 01.7 & 01.8 | Created `docs/device-lab.md`, `tests/datasets/README.md`, and registered 3 MediaPipe POC models in `models/licenses/manifest.json` + `APACHE-2.0.txt`; verified `check_model_licenses.py` (3/3) & `host-debug` CTest | `docs/device-lab.md`, `tests/datasets/README.md`, `models/licenses/*`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |

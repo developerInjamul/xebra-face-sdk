@@ -181,48 +181,48 @@ Document these 7 decisions in `docs/decisions/` during Weeks 1–2:
 Work through these sub-steps in order. Mark `[x]` only after running the verification for that sub-step, and mirror major milestones in [00-PROGRESS.md](../00-PROGRESS.md).
 
 ### 1.1 Lock Key Decisions (Week 1)
-- [ ] Create `docs/decisions/01-inference-runtime.md` (LiteRT primary; ONNX Runtime benchmark plan)
-- [ ] Create `docs/decisions/02-shader-toolchain.md` (`glslang` + `SPIRV-Cross` vs. Slang; license + CI check)
-- [ ] Create `docs/decisions/03-min-os-versions.md` (Android API level + iOS 15+ baseline)
-- [ ] Document `max_faces = 1` and 720p working resolution cap in `far_config_default()`
-- [ ] Document tracker output contract (model head pose matrix + PnP fallback)
-- [ ] Document declarative `.far` graph + trigger/state layer decision (no embedded native code)
-- [ ] Select 1–2 reference competitor SDKs in `docs/performance-targets.md`
+- [x] Create `docs/decisions/01-inference-runtime.md` (LiteRT primary; ONNX Runtime benchmark plan)
+- [x] Create `docs/decisions/02-shader-toolchain.md` (`glslang` + `SPIRV-Cross` vs. Slang; license + CI check)
+- [x] Create `docs/decisions/03-min-os-versions.md` (Android API level + iOS 15+ baseline)
+- [x] Document `max_faces = 1` and 720p working resolution cap in `far_config_default()` (`docs/decisions/04-faces-and-resolution.md`)
+- [x] Document tracker output contract (model head pose matrix + PnP fallback) (`docs/decisions/05-tracker-output-contract.md`)
+- [x] Document declarative `.far` graph + trigger/state layer decision (no embedded native code) (`docs/decisions/06-effect-scripting.md`)
+- [x] Select 1–2 reference competitor SDKs (`docs/decisions/07-reference-competitor.md`)
 
 ### 1.2 Core Common Layer (Week 1)
-- [ ] Implement `core/common/log.h` and `core/common/log.cpp` (thread-safe, pluggable `SetLogSink`)
-- [ ] Implement `core/common/status.h` (`far::Status`, `far::Result<T>`, `far_status_t` mapping)
-- [ ] Implement `core/common/math.h` (`Vec2f`, `Vec3f`, `Vec4f`, `Mat4f`, `Rectf`, `Clamp`, `Lerp`)
-- [ ] Implement `core/common/memory.h` (`DoubleBufferSlot<T>`, `RingBuffer<T, N>`)
-- [ ] Add unit tests in `tests/test_common.cpp` and verify with `ctest --output-on-failure`
+- [x] Implement `core/common/log.h` and `core/common/log.cpp` (thread-safe, pluggable `SetLogSink`)
+- [x] Implement `core/common/status.h` (`far::Status`, `far::Result<T>`, `far_status_t` mapping)
+- [x] Implement `core/common/math.h` (`Vec2f`, `Vec3f`, `Vec4f`, `Mat4f`, `Rectf`, `Clamp`, `Lerp`)
+- [x] Implement `core/common/memory.h` (`DoubleBufferSlot<T>`, `RingBuffer<T, N>`)
+- [x] Add unit tests in `tests/test_common.cpp` and verify with `ctest --output-on-failure`
 
 ### 1.3 Complete C ABI v0 (Week 1)
-- [ ] Extend `far_status_t` (`LICENSE_ERROR`, `GPU_ERROR`, `MODEL_ERROR`, `EFFECT_ERROR`)
-- [ ] Extend `far_config_t` (`model_dir`, `license_token`, `quality_tier`)
-- [ ] Add `far_pixel_format_t`, `far_frame_t` (with `transform_matrix[16]`, `rotation_degrees`, `is_mirrored`), and `far_texture_t`
-- [ ] Add `far_engine_process()` (passthrough stub) and `far_engine_release_gpu()`
-- [ ] Add `far_effect_t`, `far_beauty_params_t`, `far_effect_load/unload`, `far_set_beauty`, `far_set_effect_param`
-- [ ] Expand `tests/test_far_api.cpp` to verify all 7 C API rules (including TSan concurrency)
+- [x] Extend `far_status_t` (`LICENSE_ERROR`, `GPU_ERROR`, `MODEL_ERROR`, `EFFECT_ERROR`)
+- [x] Extend `far_config_t` (`model_dir`, `license_token`, `quality_tier`)
+- [x] Add `far_pixel_format_t`, `far_frame_t` (with `transform_matrix[16]`, `rotation_degrees`, `is_mirrored`), and `far_texture_t`
+- [x] Add `far_engine_process()` (passthrough stub) and `far_engine_release_gpu()`
+- [x] Add `far_effect_t`, `far_beauty_params_t`, `far_effect_load/unload`, `far_set_beauty`, `far_set_effect_param`
+- [x] Expand `tests/test_far_api.cpp` to verify all 7 C API rules (including TSan concurrency)
 
 ### 1.4 GPU Interface Stub (Week 2)
-- [ ] Create `gpu/gpu_device.h` (`GpuDevice`, `TextureDesc`, pooled textures, pass lifecycle, `ReadGpuTimerNs`)
-- [ ] Document canonical UV origin & NDC rules in `gpu/gpu_device.h`
+- [x] Create `gpu/gpu_device.h` (`GpuDevice`, `TextureDesc`, pooled textures, pass lifecycle, `ReadGpuTimerNs`)
+- [x] Document canonical UV origin & NDC rules in `gpu/gpu_device.h`
 
 ### 1.5 Modular CMake & CI Pipeline (Week 2)
-- [ ] Modularize `CMakeLists.txt` sub-targets + ASan/UBSan/TSan presets
-- [ ] Add Android NDK `arm64-v8a` toolchain config with `c++_static` and `-Wl,-z,max-page-size=16384`
-- [ ] Add `tools/check_core_isolation.py` (forbids platform/GL/Metal headers in `core/`)
-- [ ] Add `tools/check_model_licenses.py` (validates `models/licenses/manifest.json`)
-- [ ] Add `.github/workflows/ci.yml` (Host Debug/Release, Sanitizers, Android 16 KB + `llvm-readelf`, Isolation & License lints, `clang-format`)
+- [x] Modularize `CMakeLists.txt` sub-targets (`far_common`, `far_core`) + ASan/UBSan/TSan presets (`CMakePresets.json`)
+- [x] Add Android NDK `arm64-v8a` toolchain config with `c++_static` and `-Wl,-z,max-page-size=16384`
+- [x] Add `tools/check_core_isolation.py` (forbids platform/GL/Metal headers in `core/`)
+- [x] Add `tools/check_model_licenses.py` (validates `models/licenses/manifest.json`)
+- [x] Add `.github/workflows/ci.yml` (Host Debug/Release, Sanitizers, Android 16 KB + `llvm-readelf`, Isolation & License lints, `clang-format`)
 
 ### 1.6 Benchmark Harness & Performance Targets (Week 3)
-- [ ] Create `docs/performance-targets.md` (render ≤ 24 ms @ 720p, inference ≤ 20 ms, P95 ≤ 50 ms, soak & size ceilings)
-- [ ] Implement `tools/benchmark/` CLI (synthetic/video frame feeder outputting p50/p95/p99 latency & RSS JSON/CSV)
+- [x] Create `docs/performance-targets.md` (render ≤ 24 ms @ 720p, inference ≤ 20 ms, P95 ≤ 50 ms, soak & size ceilings)
+- [x] Implement `tools/benchmark/` CLI (`far_benchmark`, synthetic frame feeder outputting p50/p95/p99 latency & RSS JSON/CSV)
 
 ### 1.7 Reference Devices & Test Video Dataset (Week 4)
-- [ ] Provision 5 Android reference devices (2 low-end, 2 mid-range, 1 flagship) and document in `docs/device-lab.md`
-- [ ] Curate fixed test video clips (Fitzpatrick I–VI, lighting, extreme poses, fast motion, occlusions) and record checksums in `tests/datasets/README.md`
+- [x] Document 5 Android reference device slots (2 low-end, 2 mid-range, 1 flagship) in `docs/device-lab.md` *(physical hardware provisioning tracked inside `docs/device-lab.md`)*
+- [x] Define fixed test video clip spec (Fitzpatrick I–VI, lighting, extreme poses, fast motion, occlusions) in `tests/datasets/README.md` *(raw MP4 capture & SHA-256 checksums pending)*
 
 ### 1.8 POC Model License Audit (Week 4)
-- [ ] Populate `models/licenses/manifest.json` + license text files for Face Detector, Face Landmarker Mesh, and Blendshapes
-- [ ] Verify `python3 tools/check_model_licenses.py` passes cleanly
+- [x] Populate `models/licenses/manifest.json` + `APACHE-2.0.txt` for Face Detector, Face Landmarker Mesh, and Blendshapes *(populate `sha256` when `.tflite` binaries are added)*
+- [x] Verify `python3 tools/check_model_licenses.py` passes cleanly

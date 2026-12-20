@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "name": "MediaPipe BlazeFace Short Range",
+      "file": "poc/face_detection_short_range.tflite",
+      "version": "mediapipe-0.10",
+      "sha256": "",
+      "source_url": "https://developers.google.com/mediapipe/solutions/vision/face_detector",
+      "license_type": "Apache-2.0",
+      "license_text_file": "APACHE-2.0.txt",
+      "redistribution_status": "allowed-with-attribution",
+      "notes": "POC face detector. Populate sha256 when binary is placed in models/poc/."
+    },
+    {
+      "name": "MediaPipe Face Landmarker Mesh",
+      "file": "poc/face_landmark.tflite",
+      "version": "mediapipe-0.10",
+      "sha256": "",
+      "source_url": "https://developers.google.com/mediapipe/solutions/vision/face_landmarker",
+      "license_type": "Apache-2.0",
+      "license_text_file": "APACHE-2.0.txt",
+      "redistribution_status": "allowed-with-attribution",
+      "notes": "POC 468/478-point landmark mesh. Replaced by proprietary model in Step 12."
+    },
+    {
+      "name": "MediaPipe Face Blendshapes",
+      "file": "poc/face_blendshapes.tflite",
+      "version": "mediapipe-0.10",
+      "sha256": "",
+      "source_url": "https://developers.google.com/mediapipe/solutions/vision/face_landmarker",
+      "license_type": "Apache-2.0",
+      "license_text_file": "APACHE-2.0.txt",
+      "redistribution_status": "allowed-with-attribution",
+      "notes": "POC 52 ARKit-compatible blendshapes. Populate sha256 when binary is placed in models/poc/."
+    }
+  ]
+}

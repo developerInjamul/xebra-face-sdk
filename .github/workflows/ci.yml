@@ -1,0 +1,102 @@
+name: Face AR SDK CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Isolation, License & Format Lints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check core/ platform isolation
+        run: python3 tools/check_core_isolation.py
+
+      - name: Check model licenses manifest
+        run: python3 tools/check_model_licenses.py
+
+      - name: Check C/C++ formatting
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang-format
+          find core gpu tests -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cpp' -o -name '*.c' \) \
+            -exec clang-format --dry-run --Werror {} +
+
+  host-build-test:
+    name: Host (${{ matrix.os }}, ${{ matrix.build_type }}, Shared=${{ matrix.shared }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        build_type: [Debug, Release]
+        shared: ["OFF", "ON"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DBUILD_SHARED_LIBS=${{ matrix.shared }}
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    name: Sanitizers (${{ matrix.preset }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [host-asan-ubsan, host-tsan]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }} --output-on-failure
+
+  android-arm64:
+    name: Android arm64-v8a (16 KB aligned & hidden symbols)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Android NDK r27
+        uses: android-actions/setup-android@v3
+
+      - name: Configure & Build
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
+        run: |
+          sdkmanager "ndk;27.0.12077973"
+          cmake --preset android-arm64-release
+          cmake --build --preset android-arm64-release --parallel
+
+      - name: Verify 16 KB ELF alignment & exported symbols
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
+        run: |
+          READELF="${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          SO_PATH="build/android-arm64-release/libfar_core.so"
+          "${READELF}" -l "${SO_PATH}" | grep -E "LOAD|Align"
+          "${READELF}" -l "${SO_PATH}" | grep -q "0x4000"
+          # Ensure all exported global functions start with far_
+          NON_FAR=$("${READELF}" --dyn-syms "${SO_PATH}" | awk '$4 == "FUNC" && $5 == "GLOBAL" && $7 != "UND" && $8 !~ /^far_/ {print $8}')
+          if [ -n "${NON_FAR}" ]; then
+            echo "Unexpected exported non-far_ symbols:"
+            echo "${NON_FAR}"
+            exit 1
+          fi

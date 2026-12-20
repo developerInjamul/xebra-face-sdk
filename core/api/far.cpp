@@ -1,13 +1,33 @@
 #include "core/api/far.h"
 
+#include "core/common/log.h"
+#include "core/common/math.h"
+
+#include <algorithm>
 #include <exception>
+#include <memory>
+#include <mutex>
 #include <new>
 #include <string>
+#include <unordered_map>
+#include <vector>
+
+struct far_effect {
+  std::string path;
+  std::unordered_map<std::string, float> params;
+};
 
 struct far_engine {
   far_config_t config{};
+  std::string model_dir;
+  std::string license_token;
   std::string last_error;
   bool initialized = false;
+  bool gpu_initialized = false;
+
+  std::mutex state_mutex;
+  far_beauty_params_t beauty_params{};
+  std::vector<std::unique_ptr<far_effect>> effects;
 };
 
 namespace {
@@ -36,7 +56,73 @@ bool validate_config(const far_config_t& cfg, std::string& out_error) {
     return false;
   }
 
+  if (cfg.quality_tier < FAR_QUALITY_TIER_AUTO || cfg.quality_tier > FAR_QUALITY_TIER_HIGH) {
+    out_error = "Invalid far_config_t::quality_tier";
+    return false;
+  }
+
   return true;
+}
+
+bool validate_frame(const far_frame_t& frame, std::string& out_error) {
+  if (frame.struct_size != sizeof(far_frame_t)) {
+    out_error = "Invalid far_frame_t::struct_size";
+    return false;
+  }
+  if (frame.width == 0u || frame.height == 0u) {
+    out_error = "far_frame_t width and height must be non-zero";
+    return false;
+  }
+  if (frame.format < FAR_PIXEL_FORMAT_RGBA8888 ||
+      frame.format > FAR_PIXEL_FORMAT_EXTERNAL_OES) {
+    out_error = "Invalid far_frame_t::format";
+    return false;
+  }
+  if (frame.rotation_degrees != 0 && frame.rotation_degrees != 90 &&
+      frame.rotation_degrees != 180 && frame.rotation_degrees != 270) {
+    out_error = "far_frame_t::rotation_degrees must be 0, 90, 180, or 270";
+    return false;
+  }
+  if (frame.is_mirrored > 1u) {
+    out_error = "far_frame_t::is_mirrored must be 0 or 1";
+    return false;
+  }
+  if (frame.data == nullptr && frame.texture_id == 0u && frame.native_handle == nullptr) {
+    out_error = "far_frame_t must provide data, texture_id, or native_handle";
+    return false;
+  }
+  return true;
+}
+
+bool validate_beauty_params(const far_beauty_params_t& params, std::string& out_error) {
+  if (params.struct_size != sizeof(far_beauty_params_t)) {
+    out_error = "Invalid far_beauty_params_t::struct_size";
+    return false;
+  }
+  return true;
+}
+
+far::LogLevel to_internal_log_level(far_log_level_t level) {
+  switch (level) {
+    case FAR_LOG_LEVEL_NONE:
+      return far::LogLevel::None;
+    case FAR_LOG_LEVEL_ERROR:
+      return far::LogLevel::Error;
+    case FAR_LOG_LEVEL_WARN:
+      return far::LogLevel::Warn;
+    case FAR_LOG_LEVEL_INFO:
+      return far::LogLevel::Info;
+    case FAR_LOG_LEVEL_DEBUG:
+      return far::LogLevel::Debug;
+    default:
+      return far::LogLevel::Warn;
+  }
+}
+
+void set_error(far_engine_t engine, const std::string& msg) {
+  if (engine != nullptr) {
+    engine->last_error = msg;
+  }
 }
 
 }  // namespace
@@ -72,6 +158,14 @@ const char* far_status_string(far_status_t status) {
       return "Unsupported";
     case FAR_STATUS_INTERNAL_ERROR:
       return "Internal error";
+    case FAR_STATUS_LICENSE_ERROR:
+      return "License error";
+    case FAR_STATUS_GPU_ERROR:
+      return "GPU error";
+    case FAR_STATUS_MODEL_ERROR:
+      return "Model error";
+    case FAR_STATUS_EFFECT_ERROR:
+      return "Effect error";
     default:
       return "Unknown status";
   }
@@ -83,7 +177,34 @@ far_config_t far_config_default(void) {
   cfg.log_level = FAR_LOG_LEVEL_WARN;
   cfg.max_faces = 1u;
   cfg.enable_gpu = 1u;
+  cfg.model_dir = nullptr;
+  cfg.license_token = nullptr;
+  cfg.quality_tier = FAR_QUALITY_TIER_AUTO;
   return cfg;
+}
+
+far_frame_t far_frame_default(void) {
+  far_frame_t frame{};
+  frame.struct_size = static_cast<uint32_t>(sizeof(far_frame_t));
+  frame.format = FAR_PIXEL_FORMAT_RGBA8888;
+  frame.transform_matrix[0] = 1.0f;
+  frame.transform_matrix[5] = 1.0f;
+  frame.transform_matrix[10] = 1.0f;
+  frame.transform_matrix[15] = 1.0f;
+  return frame;
+}
+
+far_texture_t far_texture_default(void) {
+  far_texture_t tex{};
+  tex.struct_size = static_cast<uint32_t>(sizeof(far_texture_t));
+  tex.format = FAR_PIXEL_FORMAT_RGBA8888;
+  return tex;
+}
+
+far_beauty_params_t far_beauty_params_default(void) {
+  far_beauty_params_t params{};
+  params.struct_size = static_cast<uint32_t>(sizeof(far_beauty_params_t));
+  return params;
 }
 
 far_status_t far_engine_create(const far_config_t* config, far_engine_t* out_engine) {
@@ -103,7 +224,17 @@ far_status_t far_engine_create(const far_config_t* config, far_engine_t* out_eng
   try {
     auto* engine = new far_engine();
     engine->config = effective_config;
+    if (effective_config.model_dir != nullptr) {
+      engine->model_dir = effective_config.model_dir;
+      engine->config.model_dir = engine->model_dir.c_str();
+    }
+    if (effective_config.license_token != nullptr) {
+      engine->license_token = effective_config.license_token;
+      engine->config.license_token = engine->license_token.c_str();
+    }
+    engine->beauty_params = far_beauty_params_default();
     engine->initialized = true;
+    far::SetLogLevel(to_internal_log_level(effective_config.log_level));
     *out_engine = engine;
     return FAR_STATUS_OK;
   } catch (const std::bad_alloc&) {
@@ -117,6 +248,199 @@ far_status_t far_engine_create(const far_config_t* config, far_engine_t* out_eng
 
 void far_engine_destroy(far_engine_t engine) {
   delete engine;
+}
+
+far_status_t far_engine_process(far_engine_t engine,
+                                const far_frame_t* in_frame,
+                                far_texture_t* out_texture) {
+  if (engine == nullptr || !engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+  if (in_frame == nullptr || out_texture == nullptr) {
+    set_error(engine, "in_frame and out_texture must be non-null");
+    return FAR_STATUS_INVALID_ARGUMENT;
+  }
+  if (out_texture->struct_size != sizeof(far_texture_t)) {
+    set_error(engine, "Invalid far_texture_t::struct_size");
+    return FAR_STATUS_INVALID_ARGUMENT;
+  }
+
+  try {
+    std::string err;
+    if (!validate_frame(*in_frame, err)) {
+      set_error(engine, err);
+      return FAR_STATUS_INVALID_ARGUMENT;
+    }
+
+    if (engine->config.enable_gpu != 0u && !engine->gpu_initialized) {
+      engine->gpu_initialized = true;
+    }
+
+    // Snapshot thread-safe beauty state for this frame.
+    far_beauty_params_t active_beauty{};
+    {
+      std::lock_guard<std::mutex> lock(engine->state_mutex);
+      active_beauty = engine->beauty_params;
+    }
+    (void)active_beauty;
+
+    // Step 01 passthrough stub: propagate frame geometry and texture handles.
+    out_texture->width = in_frame->width;
+    out_texture->height = in_frame->height;
+    out_texture->format = FAR_PIXEL_FORMAT_RGBA8888;
+    out_texture->texture_id = in_frame->texture_id;
+    out_texture->native_handle = in_frame->native_handle;
+    engine->last_error.clear();
+    return FAR_STATUS_OK;
+  } catch (const std::bad_alloc&) {
+    set_error(engine, "Out of memory during frame processing");
+    return FAR_STATUS_OUT_OF_MEMORY;
+  } catch (const std::exception& ex) {
+    set_error(engine, ex.what());
+    return FAR_STATUS_INTERNAL_ERROR;
+  } catch (...) {
+    set_error(engine, "Unknown internal error during frame processing");
+    return FAR_STATUS_INTERNAL_ERROR;
+  }
+}
+
+far_status_t far_engine_release_gpu(far_engine_t engine) {
+  if (engine == nullptr) {
+    return FAR_STATUS_OK;
+  }
+  if (!engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+  engine->gpu_initialized = false;
+  engine->last_error.clear();
+  return FAR_STATUS_OK;
+}
+
+far_status_t far_set_beauty(far_engine_t engine, const far_beauty_params_t* params) {
+  if (engine == nullptr || !engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+  if (params == nullptr) {
+    set_error(engine, "far_beauty_params_t pointer is NULL");
+    return FAR_STATUS_INVALID_ARGUMENT;
+  }
+
+  try {
+    std::string err;
+    if (!validate_beauty_params(*params, err)) {
+      set_error(engine, err);
+      return FAR_STATUS_INVALID_ARGUMENT;
+    }
+
+    far_beauty_params_t clamped = *params;
+    clamped.skin_smooth = far::Clamp(clamped.skin_smooth, 0.0f, 1.0f);
+    clamped.face_slim = far::Clamp(clamped.face_slim, 0.0f, 1.0f);
+    clamped.eye_enlarge = far::Clamp(clamped.eye_enlarge, 0.0f, 1.0f);
+    clamped.nose_slim = far::Clamp(clamped.nose_slim, 0.0f, 1.0f);
+    clamped.chin_length = far::Clamp(clamped.chin_length, -1.0f, 1.0f);
+    clamped.whiten = far::Clamp(clamped.whiten, 0.0f, 1.0f);
+
+    std::lock_guard<std::mutex> lock(engine->state_mutex);
+    engine->beauty_params = clamped;
+    return FAR_STATUS_OK;
+  } catch (const std::exception& ex) {
+    set_error(engine, ex.what());
+    return FAR_STATUS_INTERNAL_ERROR;
+  } catch (...) {
+    set_error(engine, "Unknown internal error in far_set_beauty");
+    return FAR_STATUS_INTERNAL_ERROR;
+  }
+}
+
+far_status_t far_effect_load(far_engine_t engine,
+                             const char* path,
+                             far_effect_t* out_effect) {
+  if (engine == nullptr || !engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+  if (path == nullptr || path[0] == '\0' || out_effect == nullptr) {
+    set_error(engine, "Invalid effect path or out_effect pointer");
+    return FAR_STATUS_INVALID_ARGUMENT;
+  }
+
+  *out_effect = nullptr;
+
+  try {
+    auto effect = std::make_unique<far_effect>();
+    effect->path = path;
+    far_effect_t raw = effect.get();
+
+    std::lock_guard<std::mutex> lock(engine->state_mutex);
+    engine->effects.push_back(std::move(effect));
+    *out_effect = raw;
+    return FAR_STATUS_OK;
+  } catch (const std::bad_alloc&) {
+    set_error(engine, "Out of memory loading effect");
+    return FAR_STATUS_OUT_OF_MEMORY;
+  } catch (const std::exception& ex) {
+    set_error(engine, ex.what());
+    return FAR_STATUS_EFFECT_ERROR;
+  } catch (...) {
+    set_error(engine, "Unknown error loading effect");
+    return FAR_STATUS_EFFECT_ERROR;
+  }
+}
+
+far_status_t far_effect_unload(far_engine_t engine, far_effect_t effect) {
+  if (engine == nullptr || !engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+  if (effect == nullptr) {
+    return FAR_STATUS_OK;
+  }
+
+  try {
+    std::lock_guard<std::mutex> lock(engine->state_mutex);
+    auto it = std::find_if(engine->effects.begin(), engine->effects.end(),
+                           [effect](const std::unique_ptr<far_effect>& item) {
+                             return item.get() == effect;
+                           });
+    if (it == engine->effects.end()) {
+      set_error(engine, "Effect handle does not belong to this engine");
+      return FAR_STATUS_INVALID_ARGUMENT;
+    }
+    engine->effects.erase(it);
+    return FAR_STATUS_OK;
+  } catch (...) {
+    set_error(engine, "Unknown error unloading effect");
+    return FAR_STATUS_INTERNAL_ERROR;
+  }
+}
+
+far_status_t far_set_effect_param(far_engine_t engine,
+                                  far_effect_t effect,
+                                  const char* name,
+                                  float value) {
+  if (engine == nullptr || !engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+  if (effect == nullptr || name == nullptr || name[0] == '\0') {
+    set_error(engine, "Invalid effect handle or parameter name");
+    return FAR_STATUS_INVALID_ARGUMENT;
+  }
+
+  try {
+    std::lock_guard<std::mutex> lock(engine->state_mutex);
+    auto it = std::find_if(engine->effects.begin(), engine->effects.end(),
+                           [effect](const std::unique_ptr<far_effect>& item) {
+                             return item.get() == effect;
+                           });
+    if (it == engine->effects.end()) {
+      set_error(engine, "Effect handle does not belong to this engine");
+      return FAR_STATUS_INVALID_ARGUMENT;
+    }
+    (*it)->params[name] = value;
+    return FAR_STATUS_OK;
+  } catch (const std::bad_alloc&) {
+    return FAR_STATUS_OUT_OF_MEMORY;
+  } catch (...) {
+    return FAR_STATUS_INTERNAL_ERROR;
+  }
 }
 
 const char* far_engine_get_last_error(far_engine_t engine) {
