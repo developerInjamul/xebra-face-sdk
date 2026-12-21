@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "01 Cat Ears",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "ears", "type": "sprite_2d", "asset": "sprites/cat_ears.png", "anchor": "forehead", "scale": 1.2, "enabled": true }
+  ],
+  "triggers": []
+}

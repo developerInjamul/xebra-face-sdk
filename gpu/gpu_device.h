@@ -4,6 +4,7 @@
 #include "core/common/status.h"
 
 #include <cstdint>
+#include <memory>
 
 namespace far {
 namespace gpu {
@@ -65,6 +66,49 @@ struct RenderPassDesc {
   float clear_rgba[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 };
 
+struct IngestParams {
+  TextureHandle source{};
+  TextureHandle target{};
+  float transform_matrix[16] = {
+      1.0f, 0.0f, 0.0f, 0.0f,
+      0.0f, 1.0f, 0.0f, 0.0f,
+      0.0f, 0.0f, 1.0f, 0.0f,
+      0.0f, 0.0f, 0.0f, 1.0f,
+  };
+  int32_t rotation_degrees = 0;
+  bool is_mirrored = false;
+  bool is_external_oes = false;
+};
+
+struct BeautySmoothParams {
+  TextureHandle source{};
+  TextureHandle target{};
+  float smooth_strength = 0.0f;
+  float whiten_strength = 0.0f;
+  float face_center[2] = {0.5f, 0.5f};
+  float face_radii[2] = {0.25f, 0.35f};
+  float left_eye[2] = {0.4f, 0.42f};
+  float right_eye[2] = {0.6f, 0.42f};
+  float eye_radius = 0.05f;
+  float mouth_center[2] = {0.5f, 0.65f};
+  float mouth_radii[2] = {0.09f, 0.045f};
+};
+
+struct FaceReshapeParams {
+  TextureHandle source{};
+  TextureHandle target{};
+  float face_center[2] = {0.5f, 0.5f};
+  float left_eye[2] = {0.4f, 0.42f};
+  float right_eye[2] = {0.6f, 0.42f};
+  float nose_tip[2] = {0.5f, 0.54f};
+  float chin[2] = {0.5f, 0.80f};
+  float face_radius = 0.25f;
+  float face_slim = 0.0f;
+  float eye_enlarge = 0.0f;
+  float nose_slim = 0.0f;
+  float chin_length = 0.0f;
+};
+
 /// Abstract GPU device interface implemented by `gpu/gles/` (Step 02) and `gpu/metal/` (Step 07).
 ///
 /// Must only be invoked on the host's dedicated GPU context owner thread.
@@ -84,9 +128,24 @@ class GpuDevice {
   virtual Status BeginPass(const RenderPassDesc& desc) = 0;
   virtual Status EndPass() = 0;
 
+  /// Pass 1: Converts external OES / platform camera input into canonical RGBA sampler2D.
+  virtual Status DrawIngest(const IngestParams& params) = 0;
+
+  /// Copies `source` (standard sampler2D) to `target` (or FBO 0 if target.id == 0).
+  virtual Status DrawPassthrough(TextureHandle source, TextureHandle target) = 0;
+
+  /// Beauty pass: landmark-masked bilateral skin smoothing + tone lift.
+  virtual Status DrawBeautySmooth(const BeautySmoothParams& params) = 0;
+
+  /// Beauty pass: landmark-anchored mesh-warp facial reshape.
+  virtual Status DrawFaceReshape(const FaceReshapeParams& params) = 0;
+
   /// Returns the elapsed GPU time in nanoseconds for the last completed pass (0 if unavailable).
   virtual uint64_t ReadGpuTimerNs(const char* pass_name) = 0;
 };
+
+/// Creates the platform-default GpuDevice (GlesDevice on Android, nullptr on headless host).
+std::unique_ptr<GpuDevice> CreateDefaultGpuDevice();
 
 }  // namespace gpu
 }  // namespace far

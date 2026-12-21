@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "04 Fire Breath (Mouth Trigger)",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "fire", "type": "sprite_2d", "asset": "sprites/fire.png", "anchor": "mouth", "enabled": false }
+  ],
+  "triggers": [
+    { "id": "t_mouth", "condition": "mouth_open", "threshold": 0.45, "target_node": "fire", "enable": true }
+  ]
+}

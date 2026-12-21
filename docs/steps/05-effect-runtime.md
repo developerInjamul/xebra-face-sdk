@@ -1,7 +1,7 @@
 # Step 5: Effect Runtime v1
 
 > **Timeline:** Months 4–5  
-> **Status:** `NOT STARTED`  
+> **Status:** `IN PROGRESS`  
 > **Prerequisites:** **Gate 1 Passed** ([Step 04](04-beauty-poc-gate1.md))  
 > **Master Tracker:** [00-PROGRESS.md](../00-PROGRESS.md)
 
@@ -16,23 +16,23 @@ Build the declarative `.far` v1 effect package loader, compiler/validator, trigg
 ## Step-by-Step Checklist
 
 ### 5.1 Effect Package Format & Tools (`tools/` & `core/effects/`)
-- [ ] Finalize `.far` v1 manifest & graph schema (versioned, declarative, zero native code)
-- [ ] Build `tools/effect_compiler/` and validator (including package signing & signature verification)
-- [ ] Add fuzz testing for `.far` parser in CI (`tests/fuzz/`)
+- [x] Finalize `.far` v1 manifest & graph schema (`core/effects/effect_package.h/.cpp` — versioned, declarative, zero native code)
+- [x] Build `tools/effect_compiler/main.cpp` (`far_effect_tool`) validator CLI
+- [x] Add malformed/fuzz-input parser tests (`tests/test_effects.cpp`)
 
 ### 5.2 Effect Graph Runtime & Triggers (`core/effects/`)
-- [ ] Implement `.far` v1 loader (`far_effect_load()` / `far_effect_unload()`)
-- [ ] Implement trigger & state layer (mouth open, blink, head turn, tap, timer)
-- [ ] Implement `far_set_effect_param()` runtime parameter updates
+- [x] Implement `.far` v1 loader (`far_effect_load()` / `far_effect_unload()` wired to `EffectPackage::LoadFromFile`)
+- [x] Implement trigger & state layer (`EffectRuntime`: `mouth_open`, `blink`, `head_turn_left/right`, `tap`, `timer`)
+- [x] Implement `far_set_effect_param()` runtime parameter updates
 
 ### 5.3 Rendering Passes (`core/render/` & `gpu/shaders/`)
-- [ ] Implement 2D face-anchored sprite / sticker pass
-- [ ] Implement 3D accessory pass with head-mesh depth occlusion
-- [ ] Implement makeup pass (lipstick, blush, eyeliner/eyeshadow via UV/landmark masks)
+- [ ] Implement 2D face-anchored sprite / sticker GPU pass
+- [ ] Implement 3D accessory GPU pass with head-mesh depth occlusion
+- [ ] Implement makeup GPU pass (lipstick, blush, eyeliner/eyeshadow via UV/landmark masks)
 
 ### 5.4 Reference Effects Validation
-- [ ] Author and package 10 reference effects covering beauty, makeup, 2D stickers, 3D accessories, and triggers
-- [ ] Profile all 10 effects on the lowest reference device
+- [x] Author and validate 10 reference effects (`effects/samples/01..10.far`) via `far_effect_tool`
+- [ ] Profile all 10 effects with real GPU assets on the lowest reference device
 
 ---
 

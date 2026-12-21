@@ -1,0 +1,332 @@
+package com.xebra.facear.demo
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.SurfaceTexture
+import android.opengl.GLES11Ext
+import android.opengl.GLES30
+import android.opengl.GLSurfaceView
+import android.os.Bundle
+import android.util.Log
+import android.util.Size
+import android.view.Gravity
+import android.view.Surface
+import android.view.SurfaceHolder
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.xebra.facear.FaceArEngine
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.Executors
+import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.opengles.GL10
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var glView: GLSurfaceView
+    private val cameraExecutor = Executors.newSingleThreadExecutor()
+    private val engine by lazy { FaceArEngine() }
+
+    private var oesTextureId: Int = 0
+    private var surfaceTexture: SurfaceTexture? = null
+    private var screenBlit: GlScreenBlit? = null
+    private val transformMatrix = FloatArray(16)
+    private var cameraWidth = 1280
+    private var cameraHeight = 720
+    private var viewWidth = 0
+    private var viewHeight = 0
+
+    private var frameCounter = 0
+    private var fpsWindowStartNs = 0L
+
+    private var smoothVal = 0.0f
+    private var slimVal = 0.0f
+    private var eyeVal = 0.0f
+    private var whitenVal = 0.0f
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        glView = object : GLSurfaceView(this) {
+            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                queueEvent {
+                    screenBlit?.release()
+                    screenBlit = null
+                    engine.releaseGpu()
+                    surfaceTexture?.release()
+                    surfaceTexture = null
+                }
+                super.surfaceDestroyed(holder)
+            }
+        }
+        glView.setEGLContextClientVersion(3)
+        glView.setRenderer(object : GLSurfaceView.Renderer {
+            override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+                val tex = IntArray(1)
+                GLES30.glGenTextures(1, tex, 0)
+                oesTextureId = tex[0]
+                GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oesTextureId)
+                surfaceTexture = SurfaceTexture(oesTextureId).apply {
+                    setOnFrameAvailableListener { glView.requestRender() }
+                }
+                screenBlit = GlScreenBlit()
+                fpsWindowStartNs = System.nanoTime()
+                runOnUiThread { startCameraIfPermitted() }
+            }
+
+            override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
+                viewWidth = width
+                viewHeight = height
+                GLES30.glViewport(0, 0, width, height)
+            }
+
+            override fun onDrawFrame(gl: GL10?) {
+                val st = surfaceTexture ?: return
+                st.updateTexImage()
+                st.getTransformMatrix(transformMatrix)
+
+                // SurfaceTexture.getTransformMatrix already rotates into display orientation.
+                // Match FBO dimensions to portrait/landscape view orientation so no squishing occurs.
+                val isPortraitView = viewHeight > viewWidth
+                val processW = if (isPortraitView && cameraWidth > cameraHeight) cameraHeight else cameraWidth
+                val processH = if (isPortraitView && cameraWidth > cameraHeight) cameraWidth else cameraHeight
+
+                val outTexId = engine.processExternalTexture(
+                    oesTextureId = oesTextureId,
+                    width = processW,
+                    height = processH,
+                    timestampNs = st.timestamp,
+                    rotationDegrees = 0,
+                    isMirrored = false,
+                    transformMatrix = transformMatrix
+                )
+                if (outTexId > 0) {
+                    GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
+                    GLES30.glViewport(0, 0, viewWidth, viewHeight)
+                    screenBlit?.draw(outTexId, processW, processH, viewWidth, viewHeight)
+                }
+
+                frameCounter++
+                val now = System.nanoTime()
+                val elapsedNs = now - fpsWindowStartNs
+                if (elapsedNs >= 1_000_000_000L) {
+                    val fps = frameCounter * 1e9 / elapsedNs
+                    Log.i("FaceARDemo", String.format("Preview FPS: %.1f (%dx%d)", fps, cameraWidth, cameraHeight))
+                    frameCounter = 0
+                    fpsWindowStartNs = now
+                }
+            }
+        })
+        glView.renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
+
+        val root = FrameLayout(this)
+        root.addView(glView)
+
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 24, 32, 32)
+            setBackgroundColor(0x66000000)
+        }
+        fun addSlider(label: String, initial: Float, onChange: (Float) -> Unit) {
+            val tv = TextView(this).apply {
+                text = "$label: ${(initial * 100).toInt()}%"
+                setTextColor(0xFFFFFFFF.toInt())
+                textSize = 12f
+            }
+            val bar = SeekBar(this).apply {
+                max = 100
+                progress = (initial * 100).toInt()
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                        val v = p / 100f
+                        tv.text = "$label: $p%"
+                        onChange(v)
+                        engine.setBeauty(
+                            skinSmooth = smoothVal,
+                            faceSlim = slimVal,
+                            eyeEnlarge = eyeVal,
+                            whiten = whitenVal
+                        )
+                    }
+                    override fun onStartTrackingTouch(sb: SeekBar?) {}
+                    override fun onStopTrackingTouch(sb: SeekBar?) {}
+                })
+            }
+            panel.addView(tv)
+            panel.addView(bar)
+        }
+        addSlider("Skin Smooth", smoothVal) { smoothVal = it }
+        addSlider("Face Slim", slimVal) { slimVal = it }
+        addSlider("Eye Enlarge", eyeVal) { eyeVal = it }
+        addSlider("Whiten", whitenVal) { whitenVal = it }
+
+        val lp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM
+        )
+        root.addView(panel, lp)
+        setContentView(root)
+        engine.setBeauty(skinSmooth = smoothVal, whiten = whitenVal)
+    }
+
+    private fun startCameraIfPermitted() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 1001)
+            return
+        }
+        bindCamera()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1001 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            bindCamera()
+        }
+    }
+
+    private fun bindCamera() {
+        val providerFuture = ProcessCameraProvider.getInstance(this)
+        providerFuture.addListener({
+            val provider = providerFuture.get()
+            val preview = Preview.Builder()
+                .setTargetResolution(Size(1280, 720))
+                .build()
+
+            preview.setSurfaceProvider { request ->
+                cameraWidth = request.resolution.width
+                cameraHeight = request.resolution.height
+                val st = surfaceTexture ?: return@setSurfaceProvider
+                st.setDefaultBufferSize(cameraWidth, cameraHeight)
+                val surface = Surface(st)
+                request.provideSurface(surface, cameraExecutor) { surface.release() }
+            }
+
+            provider.unbindAll()
+            provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, preview)
+        }, ContextCompat.getMainExecutor(this))
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        engine.close()
+        cameraExecutor.shutdown()
+    }
+}
+
+private class GlScreenBlit {
+    private val program: Int
+    private val quadBuffer = ByteBuffer.allocateDirect(16 * 4)
+        .order(ByteOrder.nativeOrder())
+        .asFloatBuffer()
+        .apply {
+            put(floatArrayOf(
+                -1f, -1f, 0f, 0f,
+                 1f, -1f, 1f, 0f,
+                -1f,  1f, 0f, 1f,
+                 1f,  1f, 1f, 1f
+            ))
+            position(0)
+        }
+
+    init {
+        val vs = compile(GLES30.GL_VERTEX_SHADER, """
+            #version 300 es
+            layout(location = 0) in vec2 aPos;
+            layout(location = 1) in vec2 aUv;
+            out vec2 vUv;
+            void main() {
+                gl_Position = vec4(aPos, 0.0, 1.0);
+                vUv = aUv;
+            }
+        """.trimIndent())
+        val fs = compile(GLES30.GL_FRAGMENT_SHADER, """
+            #version 300 es
+            precision mediump float;
+            uniform sampler2D uTex;
+            in vec2 vUv;
+            out vec4 fragColor;
+            void main() {
+                fragColor = texture(uTex, vUv);
+            }
+        """.trimIndent())
+        program = GLES30.glCreateProgram().also {
+            GLES30.glAttachShader(it, vs)
+            GLES30.glAttachShader(it, fs)
+            GLES30.glLinkProgram(it)
+            GLES30.glDeleteShader(vs)
+            GLES30.glDeleteShader(fs)
+        }
+    }
+
+    fun draw(textureId: Int, texWidth: Int, texHeight: Int, viewWidth: Int, viewHeight: Int) {
+        if (texWidth <= 0 || texHeight <= 0 || viewWidth <= 0 || viewHeight <= 0) return
+
+        // Center-crop UV fitting so camera aspect ratio never stretches on screen
+        val texAspect = texWidth.toFloat() / texHeight.toFloat()
+        val viewAspect = viewWidth.toFloat() / viewHeight.toFloat()
+        var uMin = 0f
+        var uMax = 1f
+        var vMin = 0f
+        var vMax = 1f
+        if (viewAspect < texAspect) {
+            val crop = (1f - viewAspect / texAspect) * 0.5f
+            uMin = crop
+            uMax = 1f - crop
+        } else if (viewAspect > texAspect) {
+            val crop = (1f - texAspect / viewAspect) * 0.5f
+            vMin = crop
+            vMax = 1f - crop
+        }
+        quadBuffer.position(0)
+        quadBuffer.put(floatArrayOf(
+            -1f, -1f, uMin, vMin,
+             1f, -1f, uMax, vMin,
+            -1f,  1f, uMin, vMax,
+             1f,  1f, uMax, vMax
+        ))
+
+        GLES30.glUseProgram(program)
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, textureId)
+        GLES30.glUniform1i(GLES30.GL_TEXTURE_2D.let { GLES30.glGetUniformLocation(program, "uTex") }, 0)
+
+        quadBuffer.position(0)
+        GLES30.glEnableVertexAttribArray(0)
+        GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 16, quadBuffer)
+        quadBuffer.position(2)
+        GLES30.glEnableVertexAttribArray(1)
+        GLES30.glVertexAttribPointer(1, 2, GLES30.GL_FLOAT, false, 16, quadBuffer)
+
+        GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
+        GLES30.glDisableVertexAttribArray(0)
+        GLES30.glDisableVertexAttribArray(1)
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, 0)
+        GLES30.glUseProgram(0)
+    }
+
+    fun release() {
+        GLES30.glDeleteProgram(program)
+    }
+
+    private fun compile(type: Int, src: String): Int {
+        val shader = GLES30.glCreateShader(type)
+        GLES30.glShaderSource(shader, src)
+        GLES30.glCompileShader(shader)
+        return shader
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "08 Timer Confetti",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "confetti", "type": "sprite_2d", "asset": "sprites/confetti.png", "anchor": "face_center", "enabled": false }
+  ],
+  "triggers": [
+    { "id": "t_timer", "condition": "timer", "threshold": 1.5, "target_node": "confetti", "enable": true }
+  ]
+}

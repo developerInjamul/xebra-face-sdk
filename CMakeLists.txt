@@ -56,6 +56,130 @@ target_include_directories(far_common
 set_target_properties(far_common PROPERTIES POSITION_INDEPENDENT_CODE ON)
 far_apply_target_options(far_common)
 
+# Sub-target: gpu backend (GLES 3.0 on Android, stub on headless host)
+if(ANDROID)
+  add_library(far_gpu STATIC
+    gpu/gles/gles_device.cpp
+    gpu/gles/gles_device.h
+    gpu/gles/texture_pool.cpp
+    gpu/gles/texture_pool.h
+    gpu/gpu_device.h
+  )
+  target_link_libraries(far_gpu PRIVATE far::common GLESv3 EGL)
+else()
+  add_library(far_gpu STATIC
+    gpu/gpu_device.h
+    gpu/gpu_device_stub.cpp
+  )
+  target_link_libraries(far_gpu PRIVATE far::common)
+endif()
+add_library(far::gpu ALIAS far_gpu)
+target_include_directories(far_gpu
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
+)
+set_target_properties(far_gpu PROPERTIES POSITION_INDEPENDENT_CODE ON)
+far_apply_target_options(far_gpu)
+
+# Sub-target: core/ml (inference abstraction)
+add_library(far_ml STATIC
+  core/ml/inference.h
+  core/ml/litert_session.cpp
+  core/ml/litert_session.h
+)
+add_library(far::ml ALIAS far_ml)
+target_include_directories(far_ml
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(far_ml PRIVATE far::common)
+set_target_properties(far_ml PROPERTIES POSITION_INDEPENDENT_CODE ON)
+far_apply_target_options(far_ml)
+
+# Sub-target: core/tracking (tracker state, One Euro filter, loss handling)
+add_library(far_tracking STATIC
+  core/tracking/face_tracker.cpp
+  core/tracking/face_tracker.h
+  core/tracking/one_euro_filter.cpp
+  core/tracking/one_euro_filter.h
+  core/tracking/tracker_types.h
+)
+add_library(far::tracking ALIAS far_tracking)
+target_include_directories(far_tracking
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(far_tracking PRIVATE far::common far::ml)
+set_target_properties(far_tracking PROPERTIES POSITION_INDEPENDENT_CODE ON)
+far_apply_target_options(far_tracking)
+
+# Sub-target: core/pipeline (async inference worker)
+add_library(far_pipeline STATIC
+  core/pipeline/async_inference_worker.cpp
+  core/pipeline/async_inference_worker.h
+)
+add_library(far::pipeline ALIAS far_pipeline)
+target_include_directories(far_pipeline
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(far_pipeline PRIVATE far::common far::tracking far::ml)
+set_target_properties(far_pipeline PROPERTIES POSITION_INDEPENDENT_CODE ON)
+far_apply_target_options(far_pipeline)
+
+# Sub-target: core/beauty (skin mask, smoothing & reshape planning)
+add_library(far_beauty STATIC
+  core/beauty/beauty_processor.cpp
+  core/beauty/beauty_processor.h
+  core/beauty/skin_mask.cpp
+  core/beauty/skin_mask.h
+)
+add_library(far::beauty ALIAS far_beauty)
+target_include_directories(far_beauty
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(far_beauty PRIVATE far::common far::tracking)
+set_target_properties(far_beauty PROPERTIES POSITION_INDEPENDENT_CODE ON)
+far_apply_target_options(far_beauty)
+
+# Sub-target: core/effects (.far v1 loader, trigger & state runtime)
+add_library(far_effects STATIC
+  core/effects/effect_package.cpp
+  core/effects/effect_package.h
+  core/effects/effect_runtime.cpp
+  core/effects/effect_runtime.h
+)
+add_library(far::effects ALIAS far_effects)
+target_include_directories(far_effects
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(far_effects PRIVATE far::common far::tracking)
+set_target_properties(far_effects PROPERTIES POSITION_INDEPENDENT_CODE ON)
+far_apply_target_options(far_effects)
+
+# Sub-target: core/render (platform-independent render graph)
+add_library(far_render STATIC
+  core/render/render_graph.cpp
+  core/render/render_graph.h
+)
+add_library(far::render ALIAS far_render)
+target_include_directories(far_render
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(far_render PRIVATE far::common far::gpu far::beauty)
+set_target_properties(far_render PROPERTIES POSITION_INDEPENDENT_CODE ON)
+far_apply_target_options(far_render)
+
 # Public core library (C ABI boundary)
 add_library(far_core
   core/api/far.cpp
@@ -67,7 +191,7 @@ target_include_directories(far_core
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(far_core PRIVATE far::common)
+target_link_libraries(far_core PRIVATE far::common far::render far::gpu far::beauty far::effects far::pipeline far::tracking far::ml)
 far_apply_target_options(far_core)
 
 if(BUILD_SHARED_LIBS)
@@ -90,7 +214,11 @@ if(BUILD_TESTING AND FAR_BUILD_TESTS)
   )
   target_link_libraries(far_core_tests PRIVATE far::core)
   far_apply_target_options(far_core_tests)
-  add_test(NAME far_core_tests COMMAND far_core_tests)
+  add_test(
+    NAME far_core_tests
+    COMMAND far_core_tests
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  )
 
   add_executable(far_common_tests
     tests/test_common.cpp
@@ -98,6 +226,34 @@ if(BUILD_TESTING AND FAR_BUILD_TESTS)
   target_link_libraries(far_common_tests PRIVATE far::common)
   far_apply_target_options(far_common_tests)
   add_test(NAME far_common_tests COMMAND far_common_tests)
+
+  add_executable(far_render_tests
+    tests/test_render_graph.cpp
+  )
+  target_link_libraries(far_render_tests PRIVATE far::render far::core far::common)
+  far_apply_target_options(far_render_tests)
+  add_test(NAME far_render_tests COMMAND far_render_tests)
+
+  add_executable(far_tracking_tests
+    tests/test_tracking.cpp
+  )
+  target_link_libraries(far_tracking_tests PRIVATE far::pipeline far::tracking far::ml far::common)
+  far_apply_target_options(far_tracking_tests)
+  add_test(NAME far_tracking_tests COMMAND far_tracking_tests)
+
+  add_executable(far_beauty_tests
+    tests/test_beauty.cpp
+  )
+  target_link_libraries(far_beauty_tests PRIVATE far::beauty far::render far::core far::common)
+  far_apply_target_options(far_beauty_tests)
+  add_test(NAME far_beauty_tests COMMAND far_beauty_tests)
+
+  add_executable(far_effects_tests
+    tests/test_effects.cpp
+  )
+  target_link_libraries(far_effects_tests PRIVATE far::effects far::tracking far::common)
+  far_apply_target_options(far_effects_tests)
+  add_test(NAME far_effects_tests COMMAND far_effects_tests)
 endif()
 
 if(FAR_BUILD_BENCHMARK AND NOT ANDROID)
@@ -106,4 +262,10 @@ if(FAR_BUILD_BENCHMARK AND NOT ANDROID)
   )
   target_link_libraries(far_benchmark PRIVATE far::core)
   far_apply_target_options(far_benchmark)
+
+  add_executable(far_effect_tool
+    tools/effect_compiler/main.cpp
+  )
+  target_link_libraries(far_effect_tool PRIVATE far::effects far::common)
+  far_apply_target_options(far_effect_tool)
 endif()

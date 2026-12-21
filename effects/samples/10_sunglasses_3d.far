@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "10 Aviator Sunglasses 3D",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "aviators", "type": "accessory_3d", "asset": "meshes/aviators.glb", "anchor": "nose_tip", "depth_occlusion": true, "enabled": true }
+  ],
+  "triggers": []
+}

@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "far_core_build",
+		"source" : "/Users/simecsystem/Documents/GitHub/xebra-face-sdk"
+	}
+}

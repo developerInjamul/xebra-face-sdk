@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "07 Tap Butterfly",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "butterfly", "type": "sprite_2d", "asset": "sprites/butterfly.png", "anchor": "nose_tip", "enabled": false }
+  ],
+  "triggers": [
+    { "id": "t_tap", "condition": "tap", "target_node": "butterfly", "enable": true }
+  ]
+}

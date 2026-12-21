@@ -1,7 +1,12 @@
 #include "core/api/far.h"
 
+#include "core/beauty/beauty_processor.h"
 #include "core/common/log.h"
 #include "core/common/math.h"
+#include "core/effects/effect_package.h"
+#include "core/effects/effect_runtime.h"
+#include "core/render/render_graph.h"
+#include "gpu/gpu_device.h"
 
 #include <algorithm>
 #include <exception>
@@ -13,8 +18,7 @@
 #include <vector>
 
 struct far_effect {
-  std::string path;
-  std::unordered_map<std::string, float> params;
+  std::unique_ptr<far::effects::EffectRuntime> runtime;
 };
 
 struct far_engine {
@@ -28,6 +32,9 @@ struct far_engine {
   std::mutex state_mutex;
   far_beauty_params_t beauty_params{};
   std::vector<std::unique_ptr<far_effect>> effects;
+
+  std::unique_ptr<far::gpu::GpuDevice> gpu_device;
+  far::render::RenderGraph render_graph;
 };
 
 namespace {
@@ -272,17 +279,49 @@ far_status_t far_engine_process(far_engine_t engine,
       return FAR_STATUS_INVALID_ARGUMENT;
     }
 
-    if (engine->config.enable_gpu != 0u && !engine->gpu_initialized) {
-      engine->gpu_initialized = true;
-    }
-
-    // Snapshot thread-safe beauty state for this frame.
+    // Snapshot thread-safe beauty & effect state for this frame.
     far_beauty_params_t active_beauty{};
+    std::vector<far::effects::EffectRenderPlan> effect_plans;
     {
       std::lock_guard<std::mutex> lock(engine->state_mutex);
       active_beauty = engine->beauty_params;
+      effect_plans.reserve(engine->effects.size());
+      for (auto& eff : engine->effects) {
+        if (eff && eff->runtime) {
+          effect_plans.push_back(eff->runtime->Evaluate(nullptr, in_frame->timestamp_ns));
+        }
+      }
     }
-    (void)active_beauty;
+    (void)effect_plans;
+    const far::beauty::BeautyFramePlan beauty_plan =
+        far::beauty::BeautyProcessor::BuildPlan(active_beauty, nullptr);
+
+    if (engine->config.enable_gpu != 0u && in_frame->texture_id != 0u) {
+      if (!engine->gpu_device) {
+        engine->gpu_device = far::gpu::CreateDefaultGpuDevice();
+      }
+      if (engine->gpu_device) {
+        engine->gpu_initialized = true;
+        far::Result<far::gpu::TextureHandle> render_res =
+            engine->render_graph.Execute(*engine->gpu_device, *in_frame, &beauty_plan);
+        if (!render_res.ok()) {
+          set_error(engine, render_res.status().message());
+          return render_res.status().ToCStatus();
+        }
+        const far::gpu::TextureHandle& tex = render_res.value();
+        out_texture->width = tex.width;
+        out_texture->height = tex.height;
+        out_texture->format = FAR_PIXEL_FORMAT_RGBA8888;
+        out_texture->texture_id = static_cast<uint32_t>(tex.id);
+        out_texture->native_handle = tex.native_handle;
+        engine->last_error.clear();
+        return FAR_STATUS_OK;
+      }
+    }
+
+    if (engine->config.enable_gpu != 0u && !engine->gpu_initialized) {
+      engine->gpu_initialized = true;
+    }
 
     // Step 01 passthrough stub: propagate frame geometry and texture handles.
     out_texture->width = in_frame->width;
@@ -310,6 +349,9 @@ far_status_t far_engine_release_gpu(far_engine_t engine) {
   }
   if (!engine->initialized) {
     return FAR_STATUS_NOT_INITIALIZED;
+  }
+  if (engine->gpu_device) {
+    engine->render_graph.ReleaseGpu(*engine->gpu_device);
   }
   engine->gpu_initialized = false;
   engine->last_error.clear();
@@ -366,8 +408,15 @@ far_status_t far_effect_load(far_engine_t engine,
   *out_effect = nullptr;
 
   try {
+    far::Result<far::effects::EffectPackage> pkg_res =
+        far::effects::EffectPackage::LoadFromFile(path);
+    if (!pkg_res.ok()) {
+      set_error(engine, pkg_res.status().message());
+      return pkg_res.status().ToCStatus();
+    }
+
     auto effect = std::make_unique<far_effect>();
-    effect->path = path;
+    effect->runtime = std::make_unique<far::effects::EffectRuntime>(std::move(pkg_res.value()));
     far_effect_t raw = effect.get();
 
     std::lock_guard<std::mutex> lock(engine->state_mutex);
@@ -434,7 +483,9 @@ far_status_t far_set_effect_param(far_engine_t engine,
       set_error(engine, "Effect handle does not belong to this engine");
       return FAR_STATUS_INVALID_ARGUMENT;
     }
-    (*it)->params[name] = value;
+    if ((*it)->runtime) {
+      (*it)->runtime->SetParam(name, value);
+    }
     return FAR_STATUS_OK;
   } catch (const std::bad_alloc&) {
     return FAR_STATUS_OUT_OF_MEMORY;

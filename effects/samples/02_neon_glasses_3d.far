@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "02 Neon Glasses 3D",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "glasses", "type": "accessory_3d", "asset": "meshes/neon_glasses.glb", "anchor": "nose_tip", "depth_occlusion": true, "enabled": true }
+  ],
+  "triggers": []
+}

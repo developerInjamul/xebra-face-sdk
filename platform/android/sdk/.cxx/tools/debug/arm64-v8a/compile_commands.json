@@ -1,0 +1,72 @@
+[
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -DFAR_USE_SHARED -Dfar_jni_EXPORTS -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -o CMakeFiles/far_jni.dir/src/main/cpp/far_jni.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/src/main/cpp/far_jni.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/src/main/cpp/far_jni.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_common.dir/core/common/log.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/log.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/log.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_gpu.dir/gpu/gles/gles_device.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/gpu/gles/gles_device.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/gpu/gles/gles_device.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_gpu.dir/gpu/gles/texture_pool.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/gpu/gles/texture_pool.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/gpu/gles/texture_pool.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_ml.dir/core/ml/litert_session.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/ml/litert_session.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/ml/litert_session.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_tracking.dir/core/tracking/face_tracker.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/tracking/face_tracker.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/tracking/face_tracker.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_tracking.dir/core/tracking/one_euro_filter.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/tracking/one_euro_filter.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/tracking/one_euro_filter.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_pipeline.dir/core/pipeline/async_inference_worker.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/pipeline/async_inference_worker.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/pipeline/async_inference_worker.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_beauty.dir/core/beauty/beauty_processor.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/beauty/beauty_processor.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/beauty/beauty_processor.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_beauty.dir/core/beauty/skin_mask.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/beauty/skin_mask.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/beauty/skin_mask.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_package.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_package.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_package.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_runtime.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_runtime.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_runtime.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_render.dir/core/render/render_graph.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/render/render_graph.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/render/render_graph.cpp"
+},
+{
+  "directory": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+  "command": "/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/Users/simecsystem/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -DFAR_BUILDING_SHARED -Dfar_core_EXPORTS -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17 -o far_core_build/CMakeFiles/far_core.dir/core/api/far.cpp.o -c /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/api/far.cpp",
+  "file": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/api/far.cpp"
+}
+]

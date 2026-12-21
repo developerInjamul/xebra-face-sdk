@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "06 Crown 3D (Head Turn Trigger)",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "crown", "type": "accessory_3d", "asset": "meshes/crown.glb", "anchor": "forehead", "depth_occlusion": true, "enabled": false }
+  ],
+  "triggers": [
+    { "id": "t_turn", "condition": "head_turn_left", "threshold": 0.25, "target_node": "crown", "enable": true }
+  ]
+}

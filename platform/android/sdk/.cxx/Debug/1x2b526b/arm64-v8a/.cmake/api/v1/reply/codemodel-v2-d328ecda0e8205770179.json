@@ -1,0 +1,426 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.6.0"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						33
+					]
+				},
+				{
+					"build" : "far_core_build",
+					"jsonFile" : "directory-far_core_build-Debug-89a995f0a510e3fd9cb8.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "/Users/simecsystem/Documents/GitHub/xebra-face-sdk",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18,
+						19,
+						20,
+						21,
+						22,
+						23,
+						24,
+						25,
+						26,
+						27,
+						28,
+						29,
+						30,
+						31,
+						32,
+						34,
+						35,
+						36,
+						37
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "far_android_sdk",
+					"targetIndexes" : 
+					[
+						33
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						1
+					],
+					"name" : "face_ar_sdk",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18,
+						19,
+						20,
+						21,
+						22,
+						23,
+						24,
+						25,
+						26,
+						27,
+						28,
+						29,
+						30,
+						31,
+						32,
+						34,
+						35,
+						36,
+						37
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 1,
+					"id" : "Continuous::@6628646f42356fbe91cc",
+					"jsonFile" : "target-Continuous-Debug-c404a3c1cf0222e96734.json",
+					"name" : "Continuous",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousBuild::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousBuild-Debug-a39e15be65604f36da6a.json",
+					"name" : "ContinuousBuild",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousConfigure::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousConfigure-Debug-d4fa959ce541f1594739.json",
+					"name" : "ContinuousConfigure",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousCoverage::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousCoverage-Debug-a69e3f63113f4154338f.json",
+					"name" : "ContinuousCoverage",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousMemCheck::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousMemCheck-Debug-b80c979ff3f3f8b344b7.json",
+					"name" : "ContinuousMemCheck",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousStart::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousStart-Debug-f7758daa1d3b429d36ec.json",
+					"name" : "ContinuousStart",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousSubmit::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousSubmit-Debug-c6b1f0023e6d9dc5ea5d.json",
+					"name" : "ContinuousSubmit",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousTest::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousTest-Debug-de288e4a3f58c09f9b67.json",
+					"name" : "ContinuousTest",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ContinuousUpdate::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ContinuousUpdate-Debug-1004a673f3ba07648a59.json",
+					"name" : "ContinuousUpdate",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "Experimental::@6628646f42356fbe91cc",
+					"jsonFile" : "target-Experimental-Debug-1efafd92e8c3da541f0b.json",
+					"name" : "Experimental",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalBuild::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalBuild-Debug-07f61d264d59aa65ad71.json",
+					"name" : "ExperimentalBuild",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalConfigure::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalConfigure-Debug-4dca42d1099482624a59.json",
+					"name" : "ExperimentalConfigure",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalCoverage::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalCoverage-Debug-a9e5d951466a5a66c845.json",
+					"name" : "ExperimentalCoverage",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalMemCheck::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalMemCheck-Debug-c5c02d0e59aae788a77e.json",
+					"name" : "ExperimentalMemCheck",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalStart::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalStart-Debug-acb95e2c1ad0eb292172.json",
+					"name" : "ExperimentalStart",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalSubmit::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalSubmit-Debug-7b27293313ec83bccf86.json",
+					"name" : "ExperimentalSubmit",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalTest::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalTest-Debug-cdc11c8b25907732c911.json",
+					"name" : "ExperimentalTest",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ExperimentalUpdate::@6628646f42356fbe91cc",
+					"jsonFile" : "target-ExperimentalUpdate-Debug-17119043908f0e2af0c1.json",
+					"name" : "ExperimentalUpdate",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "Nightly::@6628646f42356fbe91cc",
+					"jsonFile" : "target-Nightly-Debug-60fdcf3daacfa4a9e1c3.json",
+					"name" : "Nightly",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyBuild::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyBuild-Debug-5736054e86c9e658f0dd.json",
+					"name" : "NightlyBuild",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyConfigure::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyConfigure-Debug-4b9e51450505cb94eb27.json",
+					"name" : "NightlyConfigure",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyCoverage::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyCoverage-Debug-3d74681f1f0c97618303.json",
+					"name" : "NightlyCoverage",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyMemCheck::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyMemCheck-Debug-2c81c6da20fd998c8032.json",
+					"name" : "NightlyMemCheck",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyMemoryCheck::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyMemoryCheck-Debug-debde6c9cece952d3720.json",
+					"name" : "NightlyMemoryCheck",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyStart::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyStart-Debug-ab08583669ef35b5b9a0.json",
+					"name" : "NightlyStart",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlySubmit::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlySubmit-Debug-ab7a2334610175fb0a37.json",
+					"name" : "NightlySubmit",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyTest::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyTest-Debug-0ccdc3fcdb5cdf563eee.json",
+					"name" : "NightlyTest",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "NightlyUpdate::@6628646f42356fbe91cc",
+					"jsonFile" : "target-NightlyUpdate-Debug-2779853e2c2c7a21c1f6.json",
+					"name" : "NightlyUpdate",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_beauty::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_beauty-Debug-4fd7e5c05ce3fa898637.json",
+					"name" : "far_beauty",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_common::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_common-Debug-bff954bb018e36b89cec.json",
+					"name" : "far_common",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_core::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_core-Debug-b9cd605c28025d040b21.json",
+					"name" : "far_core",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_effects::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_effects-Debug-b111f5dfa0844c4dd86f.json",
+					"name" : "far_effects",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_gpu::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_gpu-Debug-b19211b06008eaf8aaac.json",
+					"name" : "far_gpu",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "far_jni::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-far_jni-Debug-cbdda0ab8b2d59bb4e66.json",
+					"name" : "far_jni",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_ml::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_ml-Debug-84da80dbf37943a9bb53.json",
+					"name" : "far_ml",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_pipeline::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_pipeline-Debug-63dd12570600bde58425.json",
+					"name" : "far_pipeline",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_render::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_render-Debug-2a04f142589fb21bf800.json",
+					"name" : "far_render",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "far_tracking::@6628646f42356fbe91cc",
+					"jsonFile" : "target-far_tracking-Debug-a011991462adc9e8cb2a.json",
+					"name" : "far_tracking",
+					"projectIndex" : 1
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+		"source" : "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

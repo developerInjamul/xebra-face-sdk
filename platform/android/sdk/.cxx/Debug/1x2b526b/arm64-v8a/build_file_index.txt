@@ -1,0 +1,2 @@
+/Users/simecsystem/Documents/GitHub/xebra-face-sdk/CMakeLists.txt
+/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/CMakeLists.txt

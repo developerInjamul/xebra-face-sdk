@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "05 Wink Sparkle (Blink Trigger)",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "sparkle", "type": "sprite_2d", "asset": "sprites/sparkle.png", "anchor": "face_center", "enabled": false }
+  ],
+  "triggers": [
+    { "id": "t_blink", "condition": "blink", "threshold": 0.6, "target_node": "sparkle", "enable": true }
+  ]
+}

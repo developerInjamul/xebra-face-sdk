@@ -18,11 +18,11 @@
 
 ## Current Focus & Next Actions
 
-- **Active Step:** [Step 01: Foundation](steps/01-foundation.md#9-trackable-step-by-step-checklist) — **Code & Docs Complete** (only physical device provisioning + video clip capture + CI remote run remain)
+- **Active Step:** [Step 05: Effect Runtime v1](steps/05-effect-runtime.md)
 - **Next 3 Concrete Actions:**
-  1. `[ ]` **Ops:** Provision 5 physical Android devices (`docs/device-lab.md`) and capture 8 test video clips (`tests/datasets/README.md`).
-  2. `[ ]` **CI:** Fix GitHub credentials and push `main` to trigger `.github/workflows/ci.yml` (Host + Sanitizers + Android 16 KB).
-  3. `[ ]` **Step 02:** Begin [02-android-render.md](steps/02-android-render.md) (`gpu/gles/` + `core/render/` + Android CameraX JNI preview) once Step 01 exit criteria are signed off.
+  1. `[ ]` **Step 05.3:** Implement GPU rendering passes for 2D sprites, 3D accessories with depth occlusion, and makeup.
+  2. `[ ]` **Gate 1 Hardware Benchmark:** Run 5-device thermal soak + competitor side-by-side benchmark (`docs/benchmarks/step-4-poc-report.md`).
+  3. `[ ]` **Step 06 (After Gate 1):** Begin [06-android-beta-gate2.md](steps/06-android-beta-gate2.md) (C API v1 freeze, Kotlin AAR, MediaCodec recording).
 
 ---
 
@@ -30,11 +30,11 @@
 
 | Step | Name | Timeline | Gate After | Status | Plan & Checklist |
 |---|---|---|---|---|---|
-| **01** | Foundation | Month 1 | — | `IN PROGRESS` | [01-foundation.md](steps/01-foundation.md) |
-| **02** | Android Render Skeleton | Months 1–2 | — | `NOT STARTED` | [02-android-render.md](steps/02-android-render.md) |
-| **03** | Tracking | Months 2–3 | — | `NOT STARTED` | [03-tracking.md](steps/03-tracking.md) |
-| **04** | Beauty v1 & POC Demo | Month 3 | **Gate 1** | `NOT STARTED` | [04-beauty-poc-gate1.md](steps/04-beauty-poc-gate1.md) |
-| **05** | Effect Runtime v1 | Months 4–5 | — | `NOT STARTED` | [05-effect-runtime.md](steps/05-effect-runtime.md) |
+| **01** | Foundation | Month 1 | — | `DONE (Code/Docs)` | [01-foundation.md](steps/01-foundation.md) |
+| **02** | Android Render Skeleton | Months 1–2 | — | `DONE (Code)` | [02-android-render.md](steps/02-android-render.md) |
+| **03** | Tracking | Months 2–3 | — | `DONE (Code)` | [03-tracking.md](steps/03-tracking.md) |
+| **04** | Beauty v1 & POC Demo | Month 3 | **Gate 1** | `DONE (Code)` | [04-beauty-poc-gate1.md](steps/04-beauty-poc-gate1.md) |
+| **05** | Effect Runtime v1 | Months 4–5 | — | `IN PROGRESS` | [05-effect-runtime.md](steps/05-effect-runtime.md) |
 | **06** | Android SDK Beta | Months 5–6 | **Gate 2** | `NOT STARTED` | [06-android-beta-gate2.md](steps/06-android-beta-gate2.md) |
 | **07** | iOS | Months 7–9 | — | `NOT STARTED` | [07-ios.md](steps/07-ios.md) |
 | **08** | Flutter | Months 9–10 | **Gate 3** | `NOT STARTED` | [08-flutter-gate3.md](steps/08-flutter-gate3.md) |
@@ -82,3 +82,7 @@
 | 2026-12-20 | Step 01.5 | Modularized `CMakeLists.txt`, added `CMakePresets.json` (ASan/UBSan, TSan, Android 16 KB), `tools/check_core_isolation.py`, `tools/check_model_licenses.py`, `.github/workflows/ci.yml`; verified sanitizers + Release shared (`ctest` 2/2 passed, 0 warnings) | `CMakeLists.txt`, `CMakePresets.json`, `.clang-format`, `.github/workflows/ci.yml`, `tools/check_*.py`, `models/licenses/manifest.json`, `tests/test_common.cpp`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |
 | 2026-12-20 | Step 01.6 | Locked `docs/performance-targets.md` thresholds; built `tools/benchmark/main.cpp` (`far_benchmark`) with text/JSON/CSV latency & RSS reporting | `docs/performance-targets.md`, `tools/benchmark/main.cpp`, `CMakeLists.txt`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |
 | 2026-12-20 | Step 01.7 & 01.8 | Created `docs/device-lab.md`, `tests/datasets/README.md`, and registered 3 MediaPipe POC models in `models/licenses/manifest.json` + `APACHE-2.0.txt`; verified `check_model_licenses.py` (3/3) & `host-debug` CTest | `docs/device-lab.md`, `tests/datasets/README.md`, `models/licenses/*`, `docs/steps/01-foundation.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 02.1–02.3 | Implemented `gpu/gles/` (`GlesDevice`, `GlesTexturePool`, `GL_EXT_disjoint_timer_query`), `gpu/shaders/` (`ingest`, `passthrough`), `core/render/render_graph.cpp`, `platform/android/` (`sdk` JNI + `demo` CameraX); verified Host CTest (3/3) & Android `arm64-v8a` 16 KB `libfar_core.so` | `gpu/gles/*`, `gpu/shaders/*`, `gpu/gpu_device.h`, `core/render/*`, `core/api/far.cpp`, `platform/android/*`, `tests/test_render_graph.cpp`, `CMakeLists.txt`, `docs/steps/02-android-render.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 03.1–03.3 | Implemented `core/ml/` (`InferenceSession`, `LiteRtSession`), `core/tracking/` (`FaceTrackOutput`, `OneEuroFilter`, `FaceTracker`), `core/pipeline/` (`AsyncInferenceWorker`); verified Host Release (4/4), TSan (4/4, 0 data races), isolation lint, & Android `arm64-v8a` build | `core/ml/*`, `core/tracking/*`, `core/pipeline/*`, `tests/test_tracking.cpp`, `CMakeLists.txt`, `docs/steps/03-tracking.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 04.1–04.2 | Implemented `core/beauty/` (`SkinMaskGenerator`, `BeautyProcessor`), `gpu/shaders/` (`skin_smooth.frag`, `face_reshape.frag`), `GlesDevice` beauty passes, Android `setBeauty` JNI + sliders, `docs/benchmarks/step-4-poc-report.md`, and `tests/test_beauty.cpp` | `core/beauty/*`, `gpu/shaders/*`, `gpu/gles/*`, `core/render/*`, `platform/android/*`, `tests/test_beauty.cpp`, `docs/benchmarks/*`, `docs/steps/04-beauty-poc-gate1.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 05.1–05.2, 05.4 | Implemented `.far` v1 parser & `EffectRuntime` triggers (`core/effects/`), `tools/effect_compiler/` (`far_effect_tool`), 10 reference effects (`effects/samples/*.far`), `tests/test_effects.cpp`; verified CTest (6/6), 11 `.far` manifests, & Android `arm64-v8a` | `core/effects/*`, `core/api/far.cpp`, `tools/effect_compiler/*`, `effects/*`, `tests/test_effects.cpp`, `CMakeLists.txt`, `docs/steps/05-effect-runtime.md`, `docs/00-PROGRESS.md` |

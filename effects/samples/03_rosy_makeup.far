@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "03 Rosy Makeup",
+  "signature": "dev-unsigned",
+  "nodes": [
+    { "id": "lipstick", "type": "makeup", "asset": "makeup/rose_lip.png", "anchor": "mouth", "opacity": 0.75, "enabled": true }
+  ],
+  "triggers": []
+}

@@ -1,0 +1,224 @@
+{
+  "buildFiles": [
+    "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/CMakeLists.txt",
+    "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/simecsystem/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/simecsystem/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "far_render::@6628646f42356fbe91cc": {
+      "artifactName": "far_render",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_render.a",
+      "runtimeFiles": []
+    },
+    "far_tracking::@6628646f42356fbe91cc": {
+      "artifactName": "far_tracking",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_tracking.a",
+      "runtimeFiles": []
+    },
+    "ExperimentalBuild::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalBuild",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "far_effects::@6628646f42356fbe91cc": {
+      "artifactName": "far_effects",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_effects.a",
+      "runtimeFiles": []
+    },
+    "ContinuousConfigure::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousConfigure",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ExperimentalTest::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalTest",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ContinuousMemCheck::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousMemCheck",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlyMemoryCheck::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyMemoryCheck",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlyTest::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyTest",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ExperimentalCoverage::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalCoverage",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ExperimentalConfigure::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalConfigure",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "Experimental::@6628646f42356fbe91cc": {
+      "artifactName": "Experimental",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlyUpdate::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyUpdate",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "far_jni::@6890427a1f51a3e7e1df": {
+      "artifactName": "far_jni",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/build/intermediates/cxx/Debug/1x2b526b/obj/arm64-v8a/libfar_jni.so",
+      "runtimeFiles": [
+        "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/build/intermediates/cxx/Debug/1x2b526b/obj/arm64-v8a/libfar_core.so"
+      ]
+    },
+    "ContinuousCoverage::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousCoverage",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ContinuousSubmit::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousSubmit",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlyCoverage::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyCoverage",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "far_ml::@6628646f42356fbe91cc": {
+      "artifactName": "far_ml",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_ml.a",
+      "runtimeFiles": []
+    },
+    "Nightly::@6628646f42356fbe91cc": {
+      "artifactName": "Nightly",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "far_pipeline::@6628646f42356fbe91cc": {
+      "artifactName": "far_pipeline",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_pipeline.a",
+      "runtimeFiles": []
+    },
+    "far_core::@6628646f42356fbe91cc": {
+      "artifactName": "far_core",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/build/intermediates/cxx/Debug/1x2b526b/obj/arm64-v8a/libfar_core.so",
+      "runtimeFiles": []
+    },
+    "far_common::@6628646f42356fbe91cc": {
+      "artifactName": "far_common",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_common.a",
+      "runtimeFiles": []
+    },
+    "ExperimentalUpdate::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalUpdate",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlyConfigure::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyConfigure",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlyStart::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyStart",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlySubmit::@6628646f42356fbe91cc": {
+      "artifactName": "NightlySubmit",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ExperimentalMemCheck::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalMemCheck",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ExperimentalSubmit::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalSubmit",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "NightlyBuild::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyBuild",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "far_beauty::@6628646f42356fbe91cc": {
+      "artifactName": "far_beauty",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_beauty.a",
+      "runtimeFiles": []
+    },
+    "NightlyMemCheck::@6628646f42356fbe91cc": {
+      "artifactName": "NightlyMemCheck",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ContinuousStart::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousStart",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ContinuousBuild::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousBuild",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "Continuous::@6628646f42356fbe91cc": {
+      "artifactName": "Continuous",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ContinuousUpdate::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousUpdate",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "far_gpu::@6628646f42356fbe91cc": {
+      "artifactName": "far_gpu",
+      "abi": "arm64-v8a",
+      "output": "/Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/libfar_gpu.a",
+      "runtimeFiles": []
+    },
+    "ContinuousTest::@6628646f42356fbe91cc": {
+      "artifactName": "ContinuousTest",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    },
+    "ExperimentalStart::@6628646f42356fbe91cc": {
+      "artifactName": "ExperimentalStart",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
+    }
+  }
+}

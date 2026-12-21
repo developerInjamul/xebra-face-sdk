@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "09 Studio Glam Beauty + Makeup",
+  "signature": "dev-unsigned",
+  "params": { "intensity": 0.85 },
+  "nodes": [
+    { "id": "glam_beauty", "type": "beauty", "opacity": 0.8, "enabled": true },
+    { "id": "eyeliner", "type": "makeup", "asset": "makeup/eyeliner.png", "anchor": "face_center", "enabled": true }
+  ],
+  "triggers": []
+}

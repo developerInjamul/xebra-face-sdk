@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "Sample Glow & Sticker",
+  "signature": "dev-unsigned",
+  "params": {
+    "intensity": 1.0
+  },
+  "nodes": [
+    {
+      "id": "soft_beauty",
+      "type": "beauty",
+      "opacity": 0.6,
+      "enabled": true
+    },
+    {
+      "id": "forehead_star",
+      "type": "sprite_2d",
+      "asset": "sprites/star.png",
+      "anchor": "forehead",
+      "scale": 1.0,
+      "enabled": true
+    }
+  ],
+  "triggers": []
+}
