@@ -52,7 +52,7 @@ void test_version_reporting() {
   const char* version_str = far_version_string();
   FAR_EXPECT_NE(version_str, nullptr);
   FAR_EXPECT_TRUE(std::strlen(version_str) > 0);
-  FAR_EXPECT_EQ(std::string(version_str), "0.1.0");
+  FAR_EXPECT_EQ(std::string(version_str), "1.0.0");
 
   FAR_EXPECT_EQ(far_get_version(nullptr), FAR_STATUS_INVALID_ARGUMENT);
 }

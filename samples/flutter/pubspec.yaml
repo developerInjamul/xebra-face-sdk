@@ -1,0 +1,12 @@
+name: face_ar_flutter_sample
+description: Unified Android + iOS Flutter sample app using face_ar_plugin.
+publish_to: none
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  face_ar_plugin:
+    path: ../../platform/flutter/face_ar_plugin

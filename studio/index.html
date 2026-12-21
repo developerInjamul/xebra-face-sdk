@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xebra Effect Studio Beta</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Xebra Effect Studio (Beta)</h1>
+    <p>Visual no-code .far v1 effect builder & compiler export</p>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>1. Effect Metadata & Nodes</h2>
+      <label>Effect Name <input id="effectName" value="Designer Sparkle" /></label>
+      <div class="row">
+        <select id="nodeType">
+          <option value="sprite_2d">2D Sticker (sprite_2d)</option>
+          <option value="accessory_3d">3D Accessory (accessory_3d)</option>
+          <option value="makeup">Makeup (makeup)</option>
+          <option value="beauty">Beauty (beauty)</option>
+        </select>
+        <select id="nodeAnchor">
+          <option value="forehead">forehead</option>
+          <option value="eye_bridge">eye_bridge</option>
+          <option value="nose_tip">nose_tip</option>
+          <option value="mouth">mouth</option>
+          <option value="face_center">face_center</option>
+        </select>
+        <button id="addNodeBtn">+ Add Node</button>
+      </div>
+      <ul id="nodeList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Triggers</h2>
+      <div class="row">
+        <select id="trigCond">
+          <option value="mouth_open">mouth_open</option>
+          <option value="blink">blink</option>
+          <option value="head_turn_left">head_turn_left</option>
+          <option value="tap">tap</option>
+          <option value="timer">timer</option>
+        </select>
+        <input id="trigTarget" placeholder="Target node id (e.g. node_1)" />
+        <button id="addTrigBtn">+ Add Trigger</button>
+      </div>
+      <ul id="trigList"></ul>
+    </section>
+
+    <section class="card full">
+      <h2>3. Live .far v1 Export & Compiler Validation</h2>
+      <pre id="jsonOut"></pre>
+      <button id="downloadBtn">Download .far</button>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

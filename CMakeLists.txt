@@ -1,10 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(face_ar_sdk
-  VERSION 0.1.0
+  VERSION 1.0.0
   DESCRIPTION "Commercial Face AR SDK C++17 Core"
   LANGUAGES C CXX
 )
+
+if(APPLE)
+  enable_language(OBJCXX)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +21,7 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 option(BUILD_SHARED_LIBS "Build far_core as a shared library" OFF)
 option(FAR_BUILD_TESTS "Build Face AR SDK unit tests" ON)
 option(FAR_BUILD_BENCHMARK "Build Face AR SDK host benchmark CLI" ON)
+option(FAR_ENABLE_METAL "Enable Metal GPU backend on Apple platforms" ON)
 option(FAR_ENABLE_ASAN_UBSAN "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(FAR_ENABLE_TSAN "Enable ThreadSanitizer" OFF)
 
@@ -41,6 +46,8 @@ endfunction()
 
 # Sub-target: core/common (platform-independent utilities)
 add_library(far_common STATIC
+  core/common/license_verifier.cpp
+  core/common/license_verifier.h
   core/common/log.cpp
   core/common/log.h
   core/common/math.h
@@ -56,7 +63,7 @@ target_include_directories(far_common
 set_target_properties(far_common PROPERTIES POSITION_INDEPENDENT_CODE ON)
 far_apply_target_options(far_common)
 
-# Sub-target: gpu backend (GLES 3.0 on Android, stub on headless host)
+# Sub-target: gpu backend (GLES 3.0 on Android, Metal on Apple, stub on headless Linux)
 if(ANDROID)
   add_library(far_gpu STATIC
     gpu/gles/gles_device.cpp
@@ -66,6 +73,19 @@ if(ANDROID)
     gpu/gpu_device.h
   )
   target_link_libraries(far_gpu PRIVATE far::common GLESv3 EGL)
+elseif(APPLE AND FAR_ENABLE_METAL)
+  add_library(far_gpu STATIC
+    gpu/gpu_device.h
+    gpu/metal/metal_device.h
+    gpu/metal/metal_device.mm
+  )
+  set_source_files_properties(gpu/metal/metal_device.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+  target_link_libraries(far_gpu PRIVATE
+    far::common
+    "-framework Metal"
+    "-framework CoreVideo"
+    "-framework Foundation"
+  )
 else()
   add_library(far_gpu STATIC
     gpu/gpu_device.h
@@ -150,6 +170,8 @@ far_apply_target_options(far_beauty)
 
 # Sub-target: core/effects (.far v1 loader, trigger & state runtime)
 add_library(far_effects STATIC
+  core/effects/effect_crypto.cpp
+  core/effects/effect_crypto.h
   core/effects/effect_package.cpp
   core/effects/effect_package.h
   core/effects/effect_runtime.cpp
@@ -167,6 +189,8 @@ far_apply_target_options(far_effects)
 
 # Sub-target: core/render (platform-independent render graph)
 add_library(far_render STATIC
+  core/render/face_mesh.cpp
+  core/render/face_mesh.h
   core/render/render_graph.cpp
   core/render/render_graph.h
 )
@@ -176,7 +200,7 @@ target_include_directories(far_render
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(far_render PRIVATE far::common far::gpu far::beauty)
+target_link_libraries(far_render PRIVATE far::common far::gpu far::beauty far::effects)
 set_target_properties(far_render PROPERTIES POSITION_INDEPENDENT_CODE ON)
 far_apply_target_options(far_render)
 
@@ -201,9 +225,12 @@ if(BUILD_SHARED_LIBS)
   )
 endif()
 
-# Android 16 KB ELF page alignment for shared libraries (Android 15+ requirement)
+# Android 16 KB ELF page alignment & hide static libc++ symbols in shared libs
 if(ANDROID AND BUILD_SHARED_LIBS)
-  target_link_options(far_core PRIVATE "-Wl,-z,max-page-size=16384")
+  target_link_options(far_core PRIVATE
+    "-Wl,-z,max-page-size=16384"
+    "-Wl,--exclude-libs,ALL"
+  )
 endif()
 
 include(CTest)
@@ -254,6 +281,13 @@ if(BUILD_TESTING AND FAR_BUILD_TESTS)
   target_link_libraries(far_effects_tests PRIVATE far::effects far::tracking far::common)
   far_apply_target_options(far_effects_tests)
   add_test(NAME far_effects_tests COMMAND far_effects_tests)
+
+  add_executable(far_security_tests
+    tests/test_licensing_and_crypto.cpp
+  )
+  target_link_libraries(far_security_tests PRIVATE far::core far::effects far::common)
+  far_apply_target_options(far_security_tests)
+  add_test(NAME far_security_tests COMMAND far_security_tests)
 endif()
 
 if(FAR_BUILD_BENCHMARK AND NOT ANDROID)

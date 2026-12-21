@@ -4,7 +4,10 @@
 #include "core/api/far.h"
 #include "core/beauty/beauty_processor.h"
 #include "core/common/status.h"
+#include "core/effects/effect_runtime.h"
 #include "gpu/gpu_device.h"
+
+#include <vector>
 
 namespace far {
 namespace render {
@@ -21,10 +24,12 @@ class RenderGraph {
   RenderGraph(const RenderGraph&) = delete;
   RenderGraph& operator=(const RenderGraph&) = delete;
 
-  /// Executes Ingest + optional Beauty (Smooth, Reshape) + Passthrough on `device`.
-  Result<gpu::TextureHandle> Execute(gpu::GpuDevice& device,
-                                     const far_frame_t& in_frame,
-                                     const beauty::BeautyFramePlan* beauty_plan = nullptr);
+  /// Executes Ingest + optional Beauty (Smooth, Reshape) + Effects + Passthrough on `device`.
+  Result<gpu::TextureHandle> Execute(
+      gpu::GpuDevice& device,
+      const far_frame_t& in_frame,
+      const beauty::BeautyFramePlan* beauty_plan = nullptr,
+      const std::vector<effects::EffectRenderPlan>* effect_plans = nullptr);
 
   /// Releases any pooled textures held by the graph and tears down `device` GPU resources.
   void ReleaseGpu(gpu::GpuDevice& device);

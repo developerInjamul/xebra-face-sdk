@@ -1,4 +1,5 @@
 #include "core/effects/effect_package.h"
+#include "core/effects/effect_crypto.h"
 
 #include <cctype>
 #include <cstdlib>
@@ -176,7 +177,18 @@ Result<EffectPackage> EffectPackage::ParseFromString(const std::string& json_tex
     return Status::EffectError("Effect manifest empty or exceeds size limit");
   }
 
-  JsonParser p(json_text);
+  std::string decoded;
+  const std::string* active_json = &json_text;
+  if (EffectCrypto::IsEncryptedEnvelope(json_text)) {
+    Result<std::string> dec_res = EffectCrypto::Decrypt(json_text, "");
+    if (!dec_res.ok()) {
+      return dec_res.status();
+    }
+    decoded = std::move(dec_res.value());
+    active_json = &decoded;
+  }
+
+  JsonParser p(*active_json);
   if (!p.Expect('{')) {
     return Status::EffectError("Effect manifest must be a JSON object");
   }

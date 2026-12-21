@@ -81,6 +81,21 @@ class MockGpuDevice final : public far::gpu::GpuDevice {
     return far::Status::Ok();
   }
 
+  far::Status DrawSprite2D(const far::gpu::Sprite2DParams&) override {
+    ++sprite2d_calls;
+    return far::Status::Ok();
+  }
+
+  far::Status DrawMakeup(const far::gpu::MakeupParams&) override {
+    ++makeup_calls;
+    return far::Status::Ok();
+  }
+
+  far::Status DrawAccessory3D(const far::gpu::Accessory3DParams&) override {
+    ++accessory3d_calls;
+    return far::Status::Ok();
+  }
+
   uint64_t ReadGpuTimerNs(const char*) override { return 1200000u; }
 
   bool initialized = false;
@@ -90,6 +105,9 @@ class MockGpuDevice final : public far::gpu::GpuDevice {
   int passthrough_calls = 0;
   int beauty_smooth_calls = 0;
   int face_reshape_calls = 0;
+  int sprite2d_calls = 0;
+  int makeup_calls = 0;
+  int accessory3d_calls = 0;
   int active_textures = 0;
   uint64_t next_id = 100u;
   far::gpu::IngestParams last_ingest{};
@@ -134,9 +152,49 @@ void test_render_graph_rotation_and_pooling() {
   FAR_CHECK(mock.active_textures == 0);
 }
 
+void test_render_graph_with_beauty_and_effects() {
+  MockGpuDevice mock;
+  far::render::RenderGraph graph;
+
+  far_frame_t frame = far_frame_default();
+  frame.width = 720u;
+  frame.height = 1280u;
+  frame.format = FAR_PIXEL_FORMAT_EXTERNAL_OES;
+  frame.texture_id = 7u;
+
+  far::beauty::BeautyFramePlan beauty;
+  beauty.run_smoothing = true;
+  beauty.skin_smooth = 0.5f;
+
+  far::effects::EffectRenderPlan eff;
+  far::effects::ActiveEffectNode n1;
+  n1.id = "s1";
+  n1.type = far::effects::EffectNodeType::Sprite2D;
+  far::effects::ActiveEffectNode n2;
+  n2.id = "m1";
+  n2.type = far::effects::EffectNodeType::Makeup;
+  far::effects::ActiveEffectNode n3;
+  n3.id = "a1";
+  n3.type = far::effects::EffectNodeType::Accessory3D;
+  eff.active_nodes = {n1, n2, n3};
+
+  std::vector<far::effects::EffectRenderPlan> plans = {eff};
+  auto res = graph.Execute(mock, frame, &beauty, &plans);
+  FAR_CHECK(res.ok());
+  FAR_CHECK(mock.beauty_smooth_calls == 1);
+  FAR_CHECK(mock.sprite2d_calls == 1);
+  FAR_CHECK(mock.makeup_calls == 1);
+  FAR_CHECK(mock.accessory3d_calls == 1);
+  FAR_CHECK(mock.active_textures == 1);
+
+  graph.ReleaseGpu(mock);
+  FAR_CHECK(mock.active_textures == 0);
+}
+
 }  // namespace
 
 int main() {
   test_render_graph_rotation_and_pooling();
+  test_render_graph_with_beauty_and_effects();
   return 0;
 }

@@ -20,6 +20,7 @@ struct ActiveEffectNode {
   Vec2f anchor_uv{0.5f, 0.5f};
   float scale = 1.0f;
   float opacity = 1.0f;
+  float roll_rad = 0.0f;
   bool depth_occlusion = false;
 };
 

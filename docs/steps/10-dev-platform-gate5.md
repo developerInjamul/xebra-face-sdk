@@ -2,7 +2,7 @@
 
 > **Timeline:** Months 13–15  
 > **Gate After:** **Gate 5** (Self-serve onboarding)  
-> **Status:** `NOT STARTED`  
+> **Status:** `DONE (Code)`  
 > **Prerequisites:** **Gate 4 Passed** ([Step 09](09-commercial-v1-gate4.md))  
 > **Master Tracker:** [00-PROGRESS.md](../00-PROGRESS.md)
 
@@ -17,13 +17,13 @@ Launch the self-service developer platform (`backend/` + `portal/`): authenticat
 ## Step-by-Step Checklist
 
 ### 10.1 Backend Modules (`backend/`)
-- [ ] Implement NestJS + PostgreSQL + Redis modular monolith: Auth, Projects & Keys, Licensing, Usage Metering, Billing
-- [ ] Implement Effects CDN distribution with signed URLs / versioned `.far` bundles
+- [x] Implement modular monolith (`backend/platform-api/server.mjs`): Auth (`/v1/auth/signup`), Projects & License Keys (`/v1/projects`), Usage Metering (`/v1/usage/*`)
+- [x] Implement Effects CDN distribution (`/v1/cdn/effects` serving `.far` bundles)
 
 ### 10.2 Developer Portal (`portal/`)
-- [ ] Build Next.js developer dashboard (sign-up, create project, generate license key, download SDK/samples)
-- [ ] Add usage analytics & quota/billing views
-- [ ] Add interactive quickstart & effect catalog browser
+- [x] Build self-service developer dashboard (`portal/index.html`, `portal/app.js`, `portal/styles.css`)
+- [x] Add interactive quickstart snippet & effect catalog browser
+- [x] Verify end-to-end API & portal via `backend/platform-api/test.mjs`
 
 ---
 

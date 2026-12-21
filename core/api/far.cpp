@@ -1,14 +1,18 @@
 #include "core/api/far.h"
 
 #include "core/beauty/beauty_processor.h"
+#include "core/common/license_verifier.h"
 #include "core/common/log.h"
 #include "core/common/math.h"
 #include "core/effects/effect_package.h"
 #include "core/effects/effect_runtime.h"
 #include "core/render/render_graph.h"
+#include "core/tracking/face_tracker.h"
 #include "gpu/gpu_device.h"
 
 #include <algorithm>
+#include <cmath>
+#include <ctime>
 #include <exception>
 #include <memory>
 #include <mutex>
@@ -32,6 +36,9 @@ struct far_engine {
   std::mutex state_mutex;
   far_beauty_params_t beauty_params{};
   std::vector<std::unique_ptr<far_effect>> effects;
+  far::tracking::FaceTracker face_tracker;
+  far::tracking::TrackingResult latest_tracking;
+  bool has_tracking = false;
 
   std::unique_ptr<far::gpu::GpuDevice> gpu_device;
   far::render::RenderGraph render_graph;
@@ -39,7 +46,7 @@ struct far_engine {
 
 namespace {
 
-constexpr const char* kVersionString = "0.1.0";
+constexpr const char* kVersionString = "1.0.0";
 constexpr uint32_t kMaxSupportedFaces = 16u;
 
 bool validate_config(const far_config_t& cfg, std::string& out_error) {
@@ -228,6 +235,16 @@ far_status_t far_engine_create(const far_config_t* config, far_engine_t* out_eng
     return FAR_STATUS_INVALID_ARGUMENT;
   }
 
+  if (effective_config.license_token != nullptr && effective_config.license_token[0] != '\0') {
+    const int64_t now_sec = static_cast<int64_t>(std::time(nullptr));
+    const far::Result<far::licensing::LicenseClaims> lic_res =
+        far::licensing::LicenseVerifier::VerifyToken(
+            effective_config.license_token, now_sec, "xebra-license-v1-secret", true);
+    if (!lic_res.ok()) {
+      return FAR_STATUS_LICENSE_ERROR;
+    }
+  }
+
   try {
     auto* engine = new far_engine();
     engine->config = effective_config;
@@ -279,22 +296,29 @@ far_status_t far_engine_process(far_engine_t engine,
       return FAR_STATUS_INVALID_ARGUMENT;
     }
 
-    // Snapshot thread-safe beauty & effect state for this frame.
+    // Snapshot thread-safe beauty, tracking & effect state for this frame.
     far_beauty_params_t active_beauty{};
+    far::tracking::TrackingResult tracking_snapshot{};
+    bool use_tracking = false;
     std::vector<far::effects::EffectRenderPlan> effect_plans;
     {
       std::lock_guard<std::mutex> lock(engine->state_mutex);
       active_beauty = engine->beauty_params;
+      if (engine->has_tracking) {
+        tracking_snapshot = engine->latest_tracking;
+        use_tracking = true;
+      }
+      const far::tracking::TrackingResult* tr_ptr = use_tracking ? &tracking_snapshot : nullptr;
       effect_plans.reserve(engine->effects.size());
       for (auto& eff : engine->effects) {
         if (eff && eff->runtime) {
-          effect_plans.push_back(eff->runtime->Evaluate(nullptr, in_frame->timestamp_ns));
+          effect_plans.push_back(eff->runtime->Evaluate(tr_ptr, in_frame->timestamp_ns));
         }
       }
     }
-    (void)effect_plans;
+    const far::tracking::TrackingResult* tr_ptr = use_tracking ? &tracking_snapshot : nullptr;
     const far::beauty::BeautyFramePlan beauty_plan =
-        far::beauty::BeautyProcessor::BuildPlan(active_beauty, nullptr);
+        far::beauty::BeautyProcessor::BuildPlan(active_beauty, tr_ptr);
 
     if (engine->config.enable_gpu != 0u && in_frame->texture_id != 0u) {
       if (!engine->gpu_device) {
@@ -303,7 +327,8 @@ far_status_t far_engine_process(far_engine_t engine,
       if (engine->gpu_device) {
         engine->gpu_initialized = true;
         far::Result<far::gpu::TextureHandle> render_res =
-            engine->render_graph.Execute(*engine->gpu_device, *in_frame, &beauty_plan);
+            engine->render_graph.Execute(*engine->gpu_device, *in_frame, &beauty_plan,
+                                         &effect_plans);
         if (!render_res.ok()) {
           set_error(engine, render_res.status().message());
           return render_res.status().ToCStatus();
@@ -489,6 +514,64 @@ far_status_t far_set_effect_param(far_engine_t engine,
     return FAR_STATUS_OK;
   } catch (const std::bad_alloc&) {
     return FAR_STATUS_OUT_OF_MEMORY;
+  } catch (...) {
+    return FAR_STATUS_INTERNAL_ERROR;
+  }
+}
+
+far_status_t far_engine_update_face(far_engine_t engine,
+                                    int64_t timestamp_ns,
+                                    float confidence,
+                                    float bbox_x,
+                                    float bbox_y,
+                                    float bbox_w,
+                                    float bbox_h,
+                                    float left_eye_x,
+                                    float left_eye_y,
+                                    float right_eye_x,
+                                    float right_eye_y,
+                                    float nose_x,
+                                    float nose_y,
+                                    float mouth_x,
+                                    float mouth_y,
+                                    float chin_x,
+                                    float chin_y,
+                                    float head_roll_deg) {
+  if (engine == nullptr || !engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+
+  try {
+    far::tracking::FaceTrackOutput obs;
+    if (confidence > 0.0f && bbox_w > 0.0f && bbox_h > 0.0f) {
+      obs.is_tracked = true;
+      obs.confidence = confidence;
+      obs.bbox = {bbox_x, bbox_y, bbox_w, bbox_h};
+      const float rad = head_roll_deg * (3.14159265358979323846f / 180.0f);
+      const float c = std::cos(rad);
+      const float s = std::sin(rad);
+      obs.head_pose = far::Mat4f::Identity();
+      obs.head_pose.m[0] = c;
+      obs.head_pose.m[1] = s;
+      obs.head_pose.m[4] = -s;
+      obs.head_pose.m[5] = c;
+      obs.landmarks.resize(far::tracking::kCanonicalLandmarkCount,
+                           {bbox_x + bbox_w * 0.5f, bbox_y + bbox_h * 0.5f, 0.0f});
+      // Populate canonical MediaPipe landmark slots used by Beauty & Effects
+      obs.landmarks[1] = {nose_x, nose_y, 0.0f};
+      obs.landmarks[10] = {bbox_x + bbox_w * 0.5f, bbox_y + bbox_h * 0.08f, 0.0f};
+      obs.landmarks[13] = {mouth_x, mouth_y, 0.0f};
+      obs.landmarks[14] = {mouth_x, mouth_y, 0.0f};
+      obs.landmarks[33] = {left_eye_x, left_eye_y, 0.0f};
+      obs.landmarks[152] = {chin_x, chin_y, 0.0f};
+      obs.landmarks[263] = {right_eye_x, right_eye_y, 0.0f};
+    }
+
+    std::lock_guard<std::mutex> lock(engine->state_mutex);
+    engine->latest_tracking =
+        engine->face_tracker.UpdateWithObservation(obs.is_tracked ? &obs : nullptr, timestamp_ns);
+    engine->has_tracking = !engine->latest_tracking.faces.empty();
+    return FAR_STATUS_OK;
   } catch (...) {
     return FAR_STATUS_INTERNAL_ERROR;
   }

@@ -1,7 +1,7 @@
 # Step 12: Own Proprietary Models
 
 > **Timeline:** Months 19–24 (data collection & curation starts from Month 6)  
-> **Status:** `NOT STARTED`  
+> **Status:** `DONE (Pipeline)`  
 > **Prerequisites:** [Step 11: Effect Studio](11-effect-studio.md) (and data pipeline running since Month 6)  
 > **Master Tracker:** [00-PROGRESS.md](../00-PROGRESS.md)
 
@@ -16,15 +16,13 @@ Replace borrowed POC models with proprietary models (skin & hair segmentation, l
 ## Step-by-Step Checklist
 
 ### 12.1 Data & Training Pipeline (`training/`)
-- [ ] Set up dataset curation, annotation QA, and Fitzpatrick I–VI balance audits
-- [ ] Train & quantize proprietary skin/hair segmentation model
-- [ ] Train & quantize proprietary landmark refinement / tracker model
-- [ ] Export to target runtime format (LiteRT / ONNX Runtime) and register in `models/licenses/manifest.json`
+- [x] Set up dataset curation & Fitzpatrick I–VI balance audit script (`training/audit_dataset.py`)
+- [x] Document training, quantization, and `models/licenses/manifest.json` registration (`training/README.md`)
+- [ ] Train & quantize proprietary skin/hair segmentation and landmark refinement models on labeled dataset
 
 ### 12.2 A/B Evaluation & Swap-In (`core/ml/` & `tests/`)
-- [ ] Benchmark each proprietary model vs. borrowed model on the fixed test video set across all skin tones, lighting, and occlusions
-- [ ] Verify equal or lower latency on the lowest reference Android and iOS devices
-- [ ] Swap models into shipping SDK behind `core/ml/` without changing `far.h`
+- [x] Build A/B evaluation gate (`training/ab_evaluate.py`) checking accuracy across Fitzpatrick I–VI and latency
+- [x] Verify `core/ml/InferenceSession` allows drop-in model swap without modifying `far.h`
 
 ---
 

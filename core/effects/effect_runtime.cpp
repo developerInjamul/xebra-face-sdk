@@ -20,6 +20,10 @@ Vec2f ResolveAnchorUv(const std::string& anchor, const tracking::FaceTrackOutput
   if (anchor == "forehead" && face->landmarks.size() >= 468u) {
     return {face->landmarks[10].x, face->landmarks[10].y};
   }
+  if (anchor == "eye_bridge" && face->landmarks.size() >= 468u) {
+    return {(face->landmarks[33].x + face->landmarks[263].x) * 0.5f,
+            (face->landmarks[33].y + face->landmarks[263].y) * 0.5f};
+  }
   if (anchor == "nose_tip" && face->landmarks.size() >= 468u) {
     return {face->landmarks[1].x, face->landmarks[1].y};
   }
@@ -106,6 +110,10 @@ EffectRenderPlan EffectRuntime::Evaluate(const tracking::TrackingResult* trackin
   tap_pending_ = false;
 
   const float global_intensity = Clamp(GetParam("intensity", 1.0f), 0.0f, 1.0f);
+  float roll_rad = 0.0f;
+  if (face != nullptr) {
+    roll_rad = std::atan2(face->head_pose.m[1], face->head_pose.m[0]);
+  }
 
   EffectRenderPlan plan;
   for (const auto& node : package_.nodes) {
@@ -120,6 +128,7 @@ EffectRenderPlan EffectRuntime::Evaluate(const tracking::TrackingResult* trackin
     active.anchor_uv = ResolveAnchorUv(node.anchor, face);
     active.scale = node.scale;
     active.opacity = Clamp(node.opacity * global_intensity, 0.0f, 1.0f);
+    active.roll_rad = roll_rad;
     active.depth_occlusion = node.depth_occlusion;
     plan.active_nodes.push_back(std::move(active));
   }

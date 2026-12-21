@@ -115,6 +115,13 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 
 build cmake_object_order_depends_target_far_common: phony || far_core_build/CMakeFiles/far_common.dir
 
+build far_core_build/CMakeFiles/far_common.dir/core/common/license_verifier.cpp.o: CXX_COMPILER__far_common_Debug /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/license_verifier.cpp || cmake_object_order_depends_target_far_common
+  DEP_FILE = far_core_build/CMakeFiles/far_common.dir/core/common/license_verifier.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17
+  INCLUDES = -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk
+  OBJECT_DIR = far_core_build/CMakeFiles/far_common.dir
+  OBJECT_FILE_DIR = far_core_build/CMakeFiles/far_common.dir/core/common
+
 build far_core_build/CMakeFiles/far_common.dir/core/common/log.cpp.o: CXX_COMPILER__far_common_Debug /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/log.cpp || cmake_object_order_depends_target_far_common
   DEP_FILE = far_core_build/CMakeFiles/far_common.dir/core/common/log.cpp.o.d
   FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17
@@ -130,7 +137,7 @@ build far_core_build/CMakeFiles/far_common.dir/core/common/log.cpp.o: CXX_COMPIL
 #############################################
 # Link the static library far_core_build/libfar_common.a
 
-build far_core_build/libfar_common.a: CXX_STATIC_LIBRARY_LINKER__far_common_Debug far_core_build/CMakeFiles/far_common.dir/core/common/log.cpp.o
+build far_core_build/libfar_common.a: CXX_STATIC_LIBRARY_LINKER__far_common_Debug far_core_build/CMakeFiles/far_common.dir/core/common/license_verifier.cpp.o far_core_build/CMakeFiles/far_common.dir/core/common/log.cpp.o
   LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info
   OBJECT_DIR = far_core_build/CMakeFiles/far_common.dir
   POST_BUILD = :
@@ -328,6 +335,13 @@ build far_core_build/libfar_beauty.a: CXX_STATIC_LIBRARY_LINKER__far_beauty_Debu
 
 build cmake_object_order_depends_target_far_effects: phony || cmake_object_order_depends_target_far_common cmake_object_order_depends_target_far_ml cmake_object_order_depends_target_far_tracking
 
+build far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_crypto.cpp.o: CXX_COMPILER__far_effects_Debug /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_crypto.cpp || cmake_object_order_depends_target_far_effects
+  DEP_FILE = far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_crypto.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17
+  INCLUDES = -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk
+  OBJECT_DIR = far_core_build/CMakeFiles/far_effects.dir
+  OBJECT_FILE_DIR = far_core_build/CMakeFiles/far_effects.dir/core/effects
+
 build far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_package.cpp.o: CXX_COMPILER__far_effects_Debug /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_package.cpp || cmake_object_order_depends_target_far_effects
   DEP_FILE = far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_package.cpp.o.d
   FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17
@@ -350,7 +364,7 @@ build far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_runtime.cpp.
 #############################################
 # Link the static library far_core_build/libfar_effects.a
 
-build far_core_build/libfar_effects.a: CXX_STATIC_LIBRARY_LINKER__far_effects_Debug far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_package.cpp.o far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_runtime.cpp.o || far_core_build/libfar_common.a far_core_build/libfar_ml.a far_core_build/libfar_tracking.a
+build far_core_build/libfar_effects.a: CXX_STATIC_LIBRARY_LINKER__far_effects_Debug far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_crypto.cpp.o far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_package.cpp.o far_core_build/CMakeFiles/far_effects.dir/core/effects/effect_runtime.cpp.o || far_core_build/libfar_common.a far_core_build/libfar_ml.a far_core_build/libfar_tracking.a
   LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info
   OBJECT_DIR = far_core_build/CMakeFiles/far_effects.dir
   POST_BUILD = :
@@ -365,7 +379,14 @@ build far_core_build/libfar_effects.a: CXX_STATIC_LIBRARY_LINKER__far_effects_De
 #############################################
 # Order-only phony target for far_render
 
-build cmake_object_order_depends_target_far_render: phony || cmake_object_order_depends_target_far_beauty cmake_object_order_depends_target_far_common cmake_object_order_depends_target_far_gpu cmake_object_order_depends_target_far_ml cmake_object_order_depends_target_far_tracking
+build cmake_object_order_depends_target_far_render: phony || cmake_object_order_depends_target_far_beauty cmake_object_order_depends_target_far_common cmake_object_order_depends_target_far_effects cmake_object_order_depends_target_far_gpu cmake_object_order_depends_target_far_ml cmake_object_order_depends_target_far_tracking
+
+build far_core_build/CMakeFiles/far_render.dir/core/render/face_mesh.cpp.o: CXX_COMPILER__far_render_Debug /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/render/face_mesh.cpp || cmake_object_order_depends_target_far_render
+  DEP_FILE = far_core_build/CMakeFiles/far_render.dir/core/render/face_mesh.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -std=c++17
+  INCLUDES = -I/Users/simecsystem/Documents/GitHub/xebra-face-sdk
+  OBJECT_DIR = far_core_build/CMakeFiles/far_render.dir
+  OBJECT_FILE_DIR = far_core_build/CMakeFiles/far_render.dir/core/render
 
 build far_core_build/CMakeFiles/far_render.dir/core/render/render_graph.cpp.o: CXX_COMPILER__far_render_Debug /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/render/render_graph.cpp || cmake_object_order_depends_target_far_render
   DEP_FILE = far_core_build/CMakeFiles/far_render.dir/core/render/render_graph.cpp.o.d
@@ -382,7 +403,7 @@ build far_core_build/CMakeFiles/far_render.dir/core/render/render_graph.cpp.o: C
 #############################################
 # Link the static library far_core_build/libfar_render.a
 
-build far_core_build/libfar_render.a: CXX_STATIC_LIBRARY_LINKER__far_render_Debug far_core_build/CMakeFiles/far_render.dir/core/render/render_graph.cpp.o || far_core_build/libfar_beauty.a far_core_build/libfar_common.a far_core_build/libfar_gpu.a far_core_build/libfar_ml.a far_core_build/libfar_tracking.a
+build far_core_build/libfar_render.a: CXX_STATIC_LIBRARY_LINKER__far_render_Debug far_core_build/CMakeFiles/far_render.dir/core/render/face_mesh.cpp.o far_core_build/CMakeFiles/far_render.dir/core/render/render_graph.cpp.o || far_core_build/libfar_beauty.a far_core_build/libfar_common.a far_core_build/libfar_effects.a far_core_build/libfar_gpu.a far_core_build/libfar_ml.a far_core_build/libfar_tracking.a
   LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info
   OBJECT_DIR = far_core_build/CMakeFiles/far_render.dir
   POST_BUILD = :
@@ -417,7 +438,7 @@ build far_core_build/CMakeFiles/far_core.dir/core/api/far.cpp.o: CXX_COMPILER__f
 
 build ../../../../build/intermediates/cxx/Debug/1x2b526b/obj/arm64-v8a/libfar_core.so: CXX_SHARED_LIBRARY_LINKER__far_core_Debug far_core_build/CMakeFiles/far_core.dir/core/api/far.cpp.o | far_core_build/libfar_common.a far_core_build/libfar_render.a far_core_build/libfar_gpu.a far_core_build/libfar_beauty.a far_core_build/libfar_effects.a far_core_build/libfar_pipeline.a far_core_build/libfar_tracking.a far_core_build/libfar_ml.a far_core_build/libfar_common.a || far_core_build/libfar_beauty.a far_core_build/libfar_common.a far_core_build/libfar_effects.a far_core_build/libfar_gpu.a far_core_build/libfar_ml.a far_core_build/libfar_pipeline.a far_core_build/libfar_render.a far_core_build/libfar_tracking.a
   LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info
-  LINK_FLAGS = -static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments    -Wl,-z,max-page-size=16384
+  LINK_FLAGS = -static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments    -Wl,-z,max-page-size=16384 -Wl,--exclude-libs,ALL
   LINK_LIBRARIES = far_core_build/libfar_common.a  far_core_build/libfar_render.a  far_core_build/libfar_gpu.a  far_core_build/libfar_beauty.a  far_core_build/libfar_effects.a  far_core_build/libfar_pipeline.a  far_core_build/libfar_tracking.a  far_core_build/libfar_ml.a  -lGLESv3  -lEGL  far_core_build/libfar_common.a  -latomic -lm
   OBJECT_DIR = far_core_build/CMakeFiles/far_core.dir
   POST_BUILD = :

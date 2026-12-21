@@ -62,6 +62,102 @@ class FaceArEngine(
         }
     }
 
+    fun setBeauty(config: BeautyConfig) {
+        setBeauty(
+            skinSmooth = config.skinSmooth,
+            faceSlim = config.faceSlim,
+            eyeEnlarge = config.eyeEnlarge,
+            noseSlim = config.noseSlim,
+            chinLength = config.chinLength,
+            whiten = config.whiten
+        )
+    }
+
+    fun processCpuBuffer(
+        data: ByteArray,
+        width: Int,
+        height: Int,
+        stride: Int,
+        format: PixelFormat,
+        timestampNs: Long,
+        rotationDegrees: Int = 0,
+        isMirrored: Boolean = false
+    ): Int {
+        check(nativeHandle != 0L) { "FaceArEngine already closed" }
+        return nativeProcessCpuBuffer(
+            nativeHandle,
+            data,
+            width,
+            height,
+            stride,
+            format.code,
+            timestampNs,
+            rotationDegrees,
+            isMirrored
+        )
+    }
+
+    fun loadEffect(path: String): EffectHandle? {
+        check(nativeHandle != 0L) { "FaceArEngine already closed" }
+        val ptr = nativeLoadEffect(nativeHandle, path)
+        return if (ptr != 0L) EffectHandle(ptr) else null
+    }
+
+    fun unloadEffect(effect: EffectHandle) {
+        if (nativeHandle != 0L && effect.nativePtr != 0L) {
+            nativeUnloadEffect(nativeHandle, effect.nativePtr)
+        }
+    }
+
+    fun setEffectParam(effect: EffectHandle, name: String, value: Float) {
+        if (nativeHandle != 0L && effect.nativePtr != 0L) {
+            nativeSetEffectParam(nativeHandle, effect.nativePtr, name, value)
+        }
+    }
+
+    fun updateFace(
+        timestampNs: Long,
+        confidence: Float,
+        bboxX: Float,
+        bboxY: Float,
+        bboxW: Float,
+        bboxH: Float,
+        leftEyeX: Float,
+        leftEyeY: Float,
+        rightEyeX: Float,
+        rightEyeY: Float,
+        noseX: Float,
+        noseY: Float,
+        mouthX: Float,
+        mouthY: Float,
+        chinX: Float,
+        chinY: Float,
+        headRollDeg: Float = 0f
+    ) {
+        if (nativeHandle != 0L) {
+            nativeUpdateFace(
+                nativeHandle,
+                timestampNs,
+                confidence,
+                bboxX,
+                bboxY,
+                bboxW,
+                bboxH,
+                leftEyeX,
+                leftEyeY,
+                rightEyeX,
+                rightEyeY,
+                noseX,
+                noseY,
+                mouthX,
+                mouthY,
+                chinX,
+                chinY,
+                headRollDeg
+            )
+        }
+    }
+
     /** Must be called on EGL context loss / onSurfaceDestroyed. */
     fun releaseGpu() {
         if (nativeHandle != 0L) {
@@ -103,6 +199,45 @@ class FaceArEngine(
         chinLength: Float,
         whiten: Float
     ): Int
+    private external fun nativeProcessCpuBuffer(
+        handle: Long,
+        buffer: ByteArray,
+        width: Int,
+        height: Int,
+        stride: Int,
+        pixelFormat: Int,
+        timestampNs: Long,
+        rotationDegrees: Int,
+        isMirrored: Boolean
+    ): Int
+    private external fun nativeLoadEffect(handle: Long, path: String): Long
+    private external fun nativeUnloadEffect(handle: Long, effectHandle: Long): Int
+    private external fun nativeSetEffectParam(
+        handle: Long,
+        effectHandle: Long,
+        name: String,
+        value: Float
+    ): Int
+    private external fun nativeUpdateFace(
+        handle: Long,
+        timestampNs: Long,
+        confidence: Float,
+        bboxX: Float,
+        bboxY: Float,
+        bboxW: Float,
+        bboxH: Float,
+        leftEyeX: Float,
+        leftEyeY: Float,
+        rightEyeX: Float,
+        rightEyeY: Float,
+        noseX: Float,
+        noseY: Float,
+        mouthX: Float,
+        mouthY: Float,
+        chinX: Float,
+        chinY: Float,
+        headRollDeg: Float
+    )
     private external fun nativeReleaseGpu(handle: Long): Int
     private external fun nativeDestroy(handle: Long)
 

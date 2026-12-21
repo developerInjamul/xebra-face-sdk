@@ -23,39 +23,53 @@ float ellipse_dist(vec2 p, vec2 c, vec2 r) {
 }
 
 float compute_skin_mask(vec2 uv) {
-  float face_w = 1.0 - smoothstep(0.80, 1.0, ellipse_dist(uv, u_face_center, u_face_radii));
-  float le_w = smoothstep(0.75, 1.15, ellipse_dist(uv, u_left_eye, vec2(u_eye_radius, u_eye_radius * 0.75)));
-  float re_w = smoothstep(0.75, 1.15, ellipse_dist(uv, u_right_eye, vec2(u_eye_radius, u_eye_radius * 0.75)));
-  float m_w = smoothstep(0.75, 1.15, ellipse_dist(uv, u_mouth_center, u_mouth_radii));
+  if (u_eye_radius <= 0.0001) {
+    return 1.0;
+  }
+  vec2 img_uv = vec2(uv.x, 1.0 - uv.y);
+  float face_w = 1.0 - smoothstep(0.80, 1.0, ellipse_dist(img_uv, u_face_center, u_face_radii));
+  float le_w = smoothstep(0.75, 1.15, ellipse_dist(img_uv, u_left_eye, vec2(u_eye_radius, u_eye_radius * 0.75)));
+  float re_w = smoothstep(0.75, 1.15, ellipse_dist(img_uv, u_right_eye, vec2(u_eye_radius, u_eye_radius * 0.75)));
+  float m_w = smoothstep(0.75, 1.15, ellipse_dist(img_uv, u_mouth_center, u_mouth_radii));
   return face_w * le_w * re_w * m_w;
 }
 
 void main() {
   vec4 center = texture(u_tex, v_uv);
   float mask = compute_skin_mask(v_uv);
-  if (mask < 0.01) {
-    frag_color = center;
-    return;
-  }
 
-  // Fast 8-tap bilateral approximation preserving edges (eyes/brows/hairline)
-  vec2 offsets[8] = vec2[8](
-      vec2(-2.0, -2.0), vec2(0.0, -3.0), vec2(2.0, -2.0), vec2(-3.0, 0.0),
-      vec2(3.0, 0.0),   vec2(-2.0, 2.0), vec2(0.0, 3.0),  vec2(2.0, 2.0));
+  // 1. 12-tap edge-preserving surface blur (multi-ring for smooth skin without halo)
+  vec2 offsets[12] = vec2[12](
+      vec2(-1.5, -1.5), vec2(0.0, -2.0), vec2(1.5, -1.5),
+      vec2(-2.0,  0.0), vec2(2.0,  0.0),
+      vec2(-1.5,  1.5), vec2(0.0,  2.0), vec2(1.5,  1.5),
+      vec2(-3.5, -1.5), vec2(3.5, -1.5), vec2(-3.5, 1.5), vec2(3.5, 1.5));
 
   vec3 sum = center.rgb;
   float weight_sum = 1.0;
-  for (int i = 0; i < 8; ++i) {
+  for (int i = 0; i < 12; ++i) {
     vec3 s = texture(u_tex, v_uv + offsets[i] * u_texel_size).rgb;
     float color_diff = dot(s - center.rgb, s - center.rgb);
-    float w = exp(-color_diff * 18.0);
+    // Strict bilateral threshold preserves hair, eyebrows, beard & eyelashes
+    float w = exp(-color_diff * 36.0);
     sum += s * w;
     weight_sum += w;
   }
-  vec3 smoothed = sum / weight_sum;
-  vec3 out_rgb = mix(center.rgb, smoothed, u_smooth_strength * mask);
+  vec3 surface_blur = sum / weight_sum;
 
-  // Shadow-preserving tone lift (keeps blacks rich without milky haze)
-  vec3 lifted = out_rgb + out_rgb * (1.0 - out_rgb) * (0.25 * u_whiten_strength * mask);
-  frag_color = vec4(clamp(lifted, 0.0, 1.0), center.a);
+  // 2. High-Pass detail restoration (keeps fine skin texture & crisp edges, zero milky haze)
+  vec3 high_pass = center.rgb - surface_blur;
+  vec3 crisp_skin = surface_blur + high_pass * 0.28;
+  vec3 out_rgb = mix(center.rgb, crisp_skin, u_smooth_strength * mask);
+
+  // 3. Studio Porcelain LUT tone curve (gentle S-curve + warm-rose highlight lift)
+  float oval_mask = (u_eye_radius <= 0.0001)
+      ? 1.0
+      : (1.0 - smoothstep(0.75, 1.0, ellipse_dist(vec2(v_uv.x, 1.0 - v_uv.y), u_face_center, u_face_radii)));
+  float tone_amt = u_whiten_strength * oval_mask;
+  vec3 s_curve = out_rgb * out_rgb * (3.0 - 2.0 * out_rgb);
+  vec3 porcelain = mix(out_rgb, s_curve, 0.25 * tone_amt);
+  porcelain += out_rgb * (1.0 - out_rgb) * vec3(0.28, 0.24, 0.22) * tone_amt;
+
+  frag_color = vec4(clamp(porcelain, 0.0, 1.0), center.a);
 }

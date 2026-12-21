@@ -80,6 +80,93 @@ Java_com_xebra_facear_FaceArEngine_nativeProcessExternalOes(JNIEnv* env,
 }
 
 JNIEXPORT jint JNICALL
+Java_com_xebra_facear_FaceArEngine_nativeProcessCpuBuffer(JNIEnv* env,
+                                                          jobject /*thiz*/,
+                                                          jlong handle,
+                                                          jbyteArray buffer,
+                                                          jint width,
+                                                          jint height,
+                                                          jint stride,
+                                                          jint pixel_format,
+                                                          jlong timestamp_ns,
+                                                          jint rotation_degrees,
+                                                          jboolean is_mirrored) {
+  far_engine_t engine = FromHandle(handle);
+  if (engine == nullptr || buffer == nullptr) {
+    return -1;
+  }
+
+  const jsize len = env->GetArrayLength(buffer);
+  jbyte* ptr = env->GetByteArrayElements(buffer, nullptr);
+  if (ptr == nullptr) {
+    return -1;
+  }
+
+  far_frame_t frame = far_frame_default();
+  frame.width = static_cast<uint32_t>(width);
+  frame.height = static_cast<uint32_t>(height);
+  frame.stride = static_cast<uint32_t>(stride);
+  frame.format = static_cast<far_pixel_format_t>(pixel_format);
+  frame.timestamp_ns = static_cast<int64_t>(timestamp_ns);
+  frame.rotation_degrees = static_cast<int32_t>(rotation_degrees);
+  frame.is_mirrored = is_mirrored ? 1u : 0u;
+  frame.data = reinterpret_cast<const uint8_t*>(ptr);
+  frame.data_size = static_cast<size_t>(len);
+
+  far_texture_t out_tex = far_texture_default();
+  const far_status_t st = far_engine_process(engine, &frame, &out_tex);
+  env->ReleaseByteArrayElements(buffer, ptr, JNI_ABORT);
+  if (st != FAR_STATUS_OK) {
+    return -static_cast<jint>(st);
+  }
+  return static_cast<jint>(out_tex.texture_id);
+}
+
+JNIEXPORT jlong JNICALL
+Java_com_xebra_facear_FaceArEngine_nativeLoadEffect(JNIEnv* env,
+                                                    jobject /*thiz*/,
+                                                    jlong handle,
+                                                    jstring path) {
+  far_engine_t engine = FromHandle(handle);
+  if (engine == nullptr || path == nullptr) {
+    return 0L;
+  }
+  const char* c_path = env->GetStringUTFChars(path, nullptr);
+  far_effect_t effect = nullptr;
+  const far_status_t st = far_effect_load(engine, c_path, &effect);
+  env->ReleaseStringUTFChars(path, c_path);
+  return (st == FAR_STATUS_OK) ? static_cast<jlong>(reinterpret_cast<uintptr_t>(effect)) : 0L;
+}
+
+JNIEXPORT jint JNICALL
+Java_com_xebra_facear_FaceArEngine_nativeUnloadEffect(JNIEnv* /*env*/,
+                                                      jobject /*thiz*/,
+                                                      jlong handle,
+                                                      jlong effect_handle) {
+  return static_cast<jint>(far_effect_unload(
+      FromHandle(handle),
+      reinterpret_cast<far_effect_t>(static_cast<uintptr_t>(effect_handle))));
+}
+
+JNIEXPORT jint JNICALL
+Java_com_xebra_facear_FaceArEngine_nativeSetEffectParam(JNIEnv* env,
+                                                        jobject /*thiz*/,
+                                                        jlong handle,
+                                                        jlong effect_handle,
+                                                        jstring name,
+                                                        jfloat value) {
+  if (name == nullptr) return -1;
+  const char* c_name = env->GetStringUTFChars(name, nullptr);
+  const far_status_t st = far_set_effect_param(
+      FromHandle(handle),
+      reinterpret_cast<far_effect_t>(static_cast<uintptr_t>(effect_handle)),
+      c_name,
+      value);
+  env->ReleaseStringUTFChars(name, c_name);
+  return static_cast<jint>(st);
+}
+
+JNIEXPORT jint JNICALL
 Java_com_xebra_facear_FaceArEngine_nativeSetBeauty(JNIEnv* /*env*/,
                                                    jobject /*thiz*/,
                                                    jlong handle,
@@ -97,6 +184,32 @@ Java_com_xebra_facear_FaceArEngine_nativeSetBeauty(JNIEnv* /*env*/,
   params.chin_length = chin_length;
   params.whiten = whiten;
   return static_cast<jint>(far_set_beauty(FromHandle(handle), &params));
+}
+
+JNIEXPORT void JNICALL
+Java_com_xebra_facear_FaceArEngine_nativeUpdateFace(JNIEnv* /*env*/,
+                                                    jobject /*thiz*/,
+                                                    jlong handle,
+                                                    jlong timestamp_ns,
+                                                    jfloat confidence,
+                                                    jfloat bbox_x,
+                                                    jfloat bbox_y,
+                                                    jfloat bbox_w,
+                                                    jfloat bbox_h,
+                                                    jfloat left_eye_x,
+                                                    jfloat left_eye_y,
+                                                    jfloat right_eye_x,
+                                                    jfloat right_eye_y,
+                                                    jfloat nose_x,
+                                                    jfloat nose_y,
+                                                    jfloat mouth_x,
+                                                    jfloat mouth_y,
+                                                    jfloat chin_x,
+                                                    jfloat chin_y,
+                                                    jfloat head_roll_deg) {
+  far_engine_update_face(FromHandle(handle), timestamp_ns, confidence, bbox_x, bbox_y, bbox_w,
+                         bbox_h, left_eye_x, left_eye_y, right_eye_x, right_eye_y, nose_x, nose_y,
+                         mouth_x, mouth_y, chin_x, chin_y, head_roll_deg);
 }
 
 JNIEXPORT jint JNICALL

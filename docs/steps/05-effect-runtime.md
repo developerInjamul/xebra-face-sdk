@@ -26,9 +26,9 @@ Build the declarative `.far` v1 effect package loader, compiler/validator, trigg
 - [x] Implement `far_set_effect_param()` runtime parameter updates
 
 ### 5.3 Rendering Passes (`core/render/` & `gpu/shaders/`)
-- [ ] Implement 2D face-anchored sprite / sticker GPU pass
-- [ ] Implement 3D accessory GPU pass with head-mesh depth occlusion
-- [ ] Implement makeup GPU pass (lipstick, blush, eyeliner/eyeshadow via UV/landmark masks)
+- [x] Implement 2D face-anchored sprite / sticker GPU pass (`DrawSprite2D` + `effect_sprite2d.frag`)
+- [x] Implement 3D accessory GPU pass with head-mesh depth occlusion (`DrawAccessory3D` + `effect_accessory3d.frag`)
+- [x] Implement makeup GPU pass (`DrawMakeup` + `effect_makeup.frag` for lipstick, eyeliner/eyeshadow via landmark masks)
 
 ### 5.4 Reference Effects Validation
 - [x] Author and validate 10 reference effects (`effects/samples/01..10.far`) via `far_effect_tool`

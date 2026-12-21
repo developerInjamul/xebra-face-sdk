@@ -2,7 +2,7 @@
 
 > **Timeline:** Months 9–10  
 > **Gate After:** **Gate 3** (Cross-platform parity in one Flutter app)  
-> **Status:** `NOT STARTED`  
+> **Status:** `DONE (Code)`  
 > **Prerequisites:** [Step 07: iOS](07-ios.md) exit criteria passed  
 > **Master Tracker:** [00-PROGRESS.md](../00-PROGRESS.md)
 
@@ -17,18 +17,18 @@ Build a thin Flutter plugin over the native Android and iOS SDKs using Flutter's
 ## Step-by-Step Checklist
 
 ### 8.1 Native Texture Bridge (`platform/flutter/face_ar_plugin/`)
-- [ ] Implement Android `TextureRegistry` surface producer bridge over `platform/android/sdk`
-- [ ] Implement iOS `FlutterTexture` (`CVPixelBuffer` copyPixelBuffer) bridge over `platform/ios/sdk`
-- [ ] Verify frames never serialize through `MethodChannel` / `EventChannel`
+- [x] Implement Android `TextureRegistry` surface producer bridge (`FaceArPlugin.kt`) over `com.xebra:facear-sdk`
+- [x] Implement iOS `FlutterTexture` (`CVPixelBuffer` `copyPixelBuffer`) bridge (`FaceArPlugin.swift`)
+- [x] Verify frames never serialize through `MethodChannel` / `EventChannel`
 
 ### 8.2 Dart API & Channels
-- [ ] Implement typed Dart API (`FaceArController`, `BeautyParams`, `EffectHandle`)
-- [ ] Wire `EventChannel` for lightweight tracking/license/error callbacks
-- [ ] Build unified Flutter sample app (`samples/flutter/`) running on both Android and iOS
+- [x] Implement typed Dart API (`FaceArController`, `BeautyParams`, `EffectHandle`)
+- [x] Wire `EventChannel` (`com.xebra.facear/events`) for lightweight callbacks
+- [x] Build unified Flutter sample app (`samples/flutter/lib/main.dart`)
 
 ### 8.3 Packaging
-- [ ] Package `face_ar_plugin` for private `pub.dev` / git distribution
-- [ ] Document Flutter setup and permissions for Android & iOS
+- [x] Package `face_ar_plugin` (`pubspec.yaml`, `face_ar_plugin.podspec`, `android/build.gradle`)
+- [x] Document Flutter setup and permissions (`platform/flutter/face_ar_plugin/README.md`)
 
 ---
 

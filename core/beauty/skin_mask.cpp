@@ -43,7 +43,7 @@ SkinMaskParams SkinMaskGenerator::ComputeParams(const tracking::FaceTrackOutput&
     out.eye_radius = std::fmax(iod * 0.22f, 0.02f);
     out.mouth_center = {(face.landmarks[13].x + face.landmarks[14].x) * 0.5f,
                         (face.landmarks[13].y + face.landmarks[14].y) * 0.5f};
-    out.mouth_radii = {std::fmax(iod * 0.35f, 0.04f), std::fmax(iod * 0.16f, 0.02f)};
+    out.mouth_radii = {std::fmax(iod * 0.32f, 0.035f), std::fmax(iod * 0.14f, 0.018f)};
   } else {
     out.left_eye_center = {face.bbox.x + face.bbox.width * 0.35f,
                            face.bbox.y + face.bbox.height * 0.38f};

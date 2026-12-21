@@ -56,11 +56,13 @@
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/platform/android/sdk/.cxx/Debug/1x2b526b/arm64-v8a/far_core_build/CMakeFiles/NightlyUpdate.rule
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/beauty/beauty_processor.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/beauty/skin_mask.h
+/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/license_verifier.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/log.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/math.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/memory.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/common/status.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/api/far.h
+/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_crypto.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_package.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/effects/effect_runtime.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/gpu/gles/gles_device.h
@@ -69,6 +71,7 @@
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/ml/inference.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/ml/litert_session.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/pipeline/async_inference_worker.h
+/Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/render/face_mesh.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/render/render_graph.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/tracking/face_tracker.h
 /Users/simecsystem/Documents/GitHub/xebra-face-sdk/core/tracking/one_euro_filter.h

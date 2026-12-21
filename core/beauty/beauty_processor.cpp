@@ -24,11 +24,12 @@ BeautyFramePlan BeautyProcessor::BuildPlan(const far_beauty_params_t& params,
     return plan;
   }
 
-  // If no face is tracked yet, apply gentle center-weighted smoothing fallback
-  // and skip landmark-anchored reshape to avoid warping background.
+  // If no face is tracked yet, apply uniform smoothing fallback without
+  // hardcoded static eye/mouth holes (which would leave dark spots on the face).
   if (tracking == nullptr || tracking->faces.empty() || !tracking->faces[0].is_tracked) {
     plan.run_smoothing = wants_smooth;
     plan.mask.valid = wants_smooth;
+    plan.mask.eye_radius = 0.0f;
     return plan;
   }
 

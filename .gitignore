@@ -3,6 +3,14 @@ build/
 cmake-build-*/
 out/
 
+# Android / Gradle caches
+.gradle/
+.cxx/
+platform/android/.gradle/
+platform/android/local.properties
+platform/android/*/build/
+platform/android/*/.cxx/
+
 # macOS / IDE
 .DS_Store
 .idea/

@@ -24,8 +24,8 @@
 extern "C" {
 #endif
 
-#define FAR_VERSION_MAJOR 0u
-#define FAR_VERSION_MINOR 1u
+#define FAR_VERSION_MAJOR 1u
+#define FAR_VERSION_MINOR 0u
 #define FAR_VERSION_PATCH 0u
 
 /**
@@ -251,6 +251,29 @@ FAR_API far_status_t far_set_effect_param(far_engine_t engine,
                                           far_effect_t effect,
                                           const char* name,
                                           float value);
+
+/**
+ * @brief Pushes a raw platform face observation (normalized [0,1] top-left coords)
+ *        into the engine's temporal One-Euro tracker.
+ */
+FAR_API far_status_t far_engine_update_face(far_engine_t engine,
+                                            int64_t timestamp_ns,
+                                            float confidence,
+                                            float bbox_x,
+                                            float bbox_y,
+                                            float bbox_w,
+                                            float bbox_h,
+                                            float left_eye_x,
+                                            float left_eye_y,
+                                            float right_eye_x,
+                                            float right_eye_y,
+                                            float nose_x,
+                                            float nose_y,
+                                            float mouth_x,
+                                            float mouth_y,
+                                            float chin_x,
+                                            float chin_y,
+                                            float head_roll_deg);
 
 /**
  * @brief Returns the last error message recorded on the engine instance.

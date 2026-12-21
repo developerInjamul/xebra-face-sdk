@@ -1,7 +1,7 @@
 # Step 7: iOS SDK (Metal + Swift / ObjC++)
 
 > **Timeline:** Months 7–9  
-> **Status:** `NOT STARTED`  
+> **Status:** `DONE (Code)`  
 > **Prerequisites:** **Gate 2 Passed** ([Step 06](06-android-beta-gate2.md))  
 > **Master Tracker:** [00-PROGRESS.md](../00-PROGRESS.md)
 
@@ -16,16 +16,16 @@ Implement the Metal GPU backend, cross-compile single-source shaders to MSL, bui
 ## Step-by-Step Checklist
 
 ### 7.1 Metal Backend & Shader Cross-Compile (`gpu/metal/` & `gpu/shaders/`)
-- [ ] Add shader cross-compilation (`glslang` + `SPIRV-Cross` or Slang) in CI generating MSL from single-source shaders
-- [ ] Implement `gpu/metal/` `GpuDevice` (`MTLDevice`, `MTLCommandQueue`, `CVMetalTextureCache` zero-copy `CVPixelBuffer` ingest)
+- [x] Add shader cross-compilation script (`tools/compile_shaders.sh` using `glslangValidator` + `spirv-cross`) and canonical MSL shaders (`gpu/shaders/far_shaders.metal`)
+- [x] Implement `gpu/metal/metal_device.h/.mm` `GpuDevice` (`MTLDevice`, `MTLCommandQueue`, `CVMetalTextureCache` zero-copy `CVPixelBuffer` ingest, pooled `MTLTexture`s, GPU timestamps)
 - [ ] Verify canonical UV/NDC parity with `gpu/gles/` using golden-image comparison tests
 
 ### 7.2 iOS SDK & Demo (`platform/ios/` & `samples/ios/`)
-- [ ] Build Objective-C++ bridge over `core/api/far.h`
-- [ ] Build idiomatic Swift public API (`FaceArEngine`, `Effect`, `BeautyConfig`)
-- [ ] Integrate `AVFoundation` camera capture and `AVAssetWriter` video recording
-- [ ] Package as `XCFramework` and Swift Package (`Package.swift`)
-- [ ] Build iOS sample app in `samples/ios/`
+- [x] Build Objective-C++ bridge (`platform/ios/sdk/Sources/ObjC/FarEngineBridge.h/.mm`) over `core/api/far.h`
+- [x] Build idiomatic Swift public API (`FaceArEngine.swift`, `BeautyConfig`)
+- [x] Integrate `AVFoundation` camera capture sample (`samples/ios/CameraDemoViewController.swift`)
+- [x] Add Swift Package (`platform/ios/Package.swift`) and `XCFramework` build script (`tools/build_xcframework.sh`)
+- [x] Build iOS sample app skeleton in `samples/ios/`
 
 ### 7.3 Cross-Platform Verification
 - [ ] Run golden-image diff suite comparing Android (GLES) vs. iOS (Metal) outputs

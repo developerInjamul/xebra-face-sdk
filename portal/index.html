@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xebra Face AR — Developer Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Xebra Face AR Developer Portal</h1>
+    <p>Self-service license keys, usage metering & Effects CDN</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Create Project & License Key</h2>
+      <div class="row">
+        <input id="projName" placeholder="Project Name (e.g. My Beauty App)" />
+        <input id="appId" placeholder="Bundle / App ID (e.g. com.example.app)" />
+        <button id="createBtn">Generate Key</button>
+      </div>
+      <div id="projectsList"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Quickstart Integration</h2>
+      <pre id="quickstartCode">val engine = FaceArEngine(licenseToken = "YOUR_FAR1_TOKEN")</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Effects CDN Catalog</h2>
+      <ul id="effectsList"></ul>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

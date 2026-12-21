@@ -288,6 +288,9 @@ FAR_BUILD_TESTS:BOOL=OFF
 //Enable AddressSanitizer and UndefinedBehaviorSanitizer
 FAR_ENABLE_ASAN_UBSAN:BOOL=OFF
 
+//Enable Metal GPU backend on Apple platforms
+FAR_ENABLE_METAL:BOOL=ON
+
 //Enable ThreadSanitizer
 FAR_ENABLE_TSAN:BOOL=OFF
 

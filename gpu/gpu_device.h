@@ -109,6 +109,45 @@ struct FaceReshapeParams {
   float chin_length = 0.0f;
 };
 
+struct Sprite2DParams {
+  TextureHandle source{};
+  TextureHandle target{};
+  float anchor_uv[2] = {0.5f, 0.5f};
+  float size_uv[2] = {0.25f, 0.25f};
+  float opacity = 1.0f;
+  float roll_rad = 0.0f;
+  float tint_rgba[4] = {1.0f, 0.85f, 0.25f, 1.0f};
+};
+
+struct MakeupParams {
+  TextureHandle source{};
+  TextureHandle target{};
+  float mouth_center[2] = {0.5f, 0.65f};
+  float mouth_radii[2] = {0.09f, 0.045f};
+  float left_eye[2] = {0.4f, 0.42f};
+  float right_eye[2] = {0.6f, 0.42f};
+  float eye_radius = 0.05f;
+  float color_rgba[4] = {0.75f, 0.12f, 0.25f, 1.0f};
+  float opacity = 0.7f;
+  int32_t mode = 0;  // 0 = lipstick, 1 = eyeliner/shadow, 2 = blush
+};
+
+struct Accessory3DParams {
+  TextureHandle source{};
+  TextureHandle target{};
+  float anchor_uv[2] = {0.5f, 0.45f};
+  float scale = 1.0f;
+  float opacity = 1.0f;
+  float roll_rad = 0.0f;
+  bool depth_occlusion = true;
+  float head_pose[16] = {
+      1.0f, 0.0f, 0.0f, 0.0f,
+      0.0f, 1.0f, 0.0f, 0.0f,
+      0.0f, 0.0f, 1.0f, 0.0f,
+      0.0f, 0.0f, 0.0f, 1.0f,
+  };
+};
+
 /// Abstract GPU device interface implemented by `gpu/gles/` (Step 02) and `gpu/metal/` (Step 07).
 ///
 /// Must only be invoked on the host's dedicated GPU context owner thread.
@@ -139,6 +178,15 @@ class GpuDevice {
 
   /// Beauty pass: landmark-anchored mesh-warp facial reshape.
   virtual Status DrawFaceReshape(const FaceReshapeParams& params) = 0;
+
+  /// Effect pass: 2D face-anchored sprite/sticker overlay.
+  virtual Status DrawSprite2D(const Sprite2DParams& params) = 0;
+
+  /// Effect pass: landmark-masked makeup (lipstick, eyeliner, blush).
+  virtual Status DrawMakeup(const MakeupParams& params) = 0;
+
+  /// Effect pass: 3D accessory with optional head-mesh depth occlusion.
+  virtual Status DrawAccessory3D(const Accessory3DParams& params) = 0;
 
   /// Returns the elapsed GPU time in nanoseconds for the last completed pass (0 if unavailable).
   virtual uint64_t ReadGpuTimerNs(const char* pass_name) = 0;

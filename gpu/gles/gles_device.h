@@ -38,6 +38,9 @@ class GlesDevice final : public GpuDevice {
   Status DrawPassthrough(TextureHandle source, TextureHandle target) override;
   Status DrawBeautySmooth(const BeautySmoothParams& params) override;
   Status DrawFaceReshape(const FaceReshapeParams& params) override;
+  Status DrawSprite2D(const Sprite2DParams& params) override;
+  Status DrawMakeup(const MakeupParams& params) override;
+  Status DrawAccessory3D(const Accessory3DParams& params) override;
 
   uint64_t ReadGpuTimerNs(const char* pass_name) override;
 
@@ -67,6 +70,9 @@ class GlesDevice final : public GpuDevice {
   uint32_t passthrough_program_ = 0u;
   uint32_t beauty_smooth_program_ = 0u;
   uint32_t face_reshape_program_ = 0u;
+  uint32_t sprite2d_program_ = 0u;
+  uint32_t makeup_program_ = 0u;
+  uint32_t accessory3d_program_ = 0u;
 
   std::string active_pass_name_;
   std::unordered_map<std::string, TimerState> timers_;

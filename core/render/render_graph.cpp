@@ -5,9 +5,11 @@
 namespace far {
 namespace render {
 
-Result<gpu::TextureHandle> RenderGraph::Execute(gpu::GpuDevice& device,
-                                                const far_frame_t& in_frame,
-                                                const beauty::BeautyFramePlan* beauty_plan) {
+Result<gpu::TextureHandle> RenderGraph::Execute(
+    gpu::GpuDevice& device,
+    const far_frame_t& in_frame,
+    const beauty::BeautyFramePlan* beauty_plan,
+    const std::vector<effects::EffectRenderPlan>* effect_plans) {
   Status init_st = device.Initialize();
   if (!init_st.ok()) {
     return init_st;
@@ -122,6 +124,73 @@ Result<gpu::TextureHandle> RenderGraph::Execute(gpu::GpuDevice& device,
     }
     current_tex = next_res.value();
     ran_beauty = true;
+  }
+
+  if (effect_plans != nullptr) {
+    for (const auto& plan : *effect_plans) {
+      for (const auto& node : plan.active_nodes) {
+        if (node.type == effects::EffectNodeType::Beauty) {
+          continue;
+        }
+        Result<gpu::TextureHandle> next_res = device.AcquirePooledTexture(target_desc);
+        if (!next_res.ok()) {
+          device.ReleasePooledTexture(current_tex);
+          return next_res.status();
+        }
+        Status st = Status::Ok();
+        const float face_w_scale = (beauty_plan != nullptr && beauty_plan->mask.valid)
+                                       ? (beauty_plan->mask.face_radii.x * 3.2f)
+                                       : 1.0f;
+        if (node.type == effects::EffectNodeType::Sprite2D) {
+          gpu::Sprite2DParams sp;
+          sp.source = current_tex;
+          sp.target = next_res.value();
+          sp.anchor_uv[0] = node.anchor_uv.x;
+          sp.anchor_uv[1] = node.anchor_uv.y;
+          sp.size_uv[0] = 0.09f * node.scale * face_w_scale;
+          sp.size_uv[1] = 0.09f * node.scale * face_w_scale;
+          sp.opacity = node.opacity;
+          sp.roll_rad = node.roll_rad;
+          st = device.DrawSprite2D(sp);
+        } else if (node.type == effects::EffectNodeType::Makeup) {
+          gpu::MakeupParams mk;
+          mk.source = current_tex;
+          mk.target = next_res.value();
+          mk.opacity = node.opacity;
+          if (beauty_plan != nullptr && beauty_plan->mask.valid) {
+            mk.mouth_center[0] = beauty_plan->mask.mouth_center.x;
+            mk.mouth_center[1] = beauty_plan->mask.mouth_center.y;
+            mk.mouth_radii[0] = beauty_plan->mask.mouth_radii.x;
+            mk.mouth_radii[1] = beauty_plan->mask.mouth_radii.y;
+            mk.left_eye[0] = beauty_plan->mask.left_eye_center.x;
+            mk.left_eye[1] = beauty_plan->mask.left_eye_center.y;
+            mk.right_eye[0] = beauty_plan->mask.right_eye_center.x;
+            mk.right_eye[1] = beauty_plan->mask.right_eye_center.y;
+            mk.eye_radius = beauty_plan->mask.eye_radius;
+          }
+          mk.mode = (node.anchor_uv.y > 0.55f) ? 0 : 1;
+          st = device.DrawMakeup(mk);
+        } else if (node.type == effects::EffectNodeType::Accessory3D) {
+          gpu::Accessory3DParams acc;
+          acc.source = current_tex;
+          acc.target = next_res.value();
+          acc.anchor_uv[0] = node.anchor_uv.x;
+          acc.anchor_uv[1] = node.anchor_uv.y;
+          acc.scale = node.scale * face_w_scale;
+          acc.opacity = node.opacity;
+          acc.roll_rad = node.roll_rad;
+          acc.depth_occlusion = node.depth_occlusion;
+          st = device.DrawAccessory3D(acc);
+        }
+        device.ReleasePooledTexture(current_tex);
+        if (!st.ok()) {
+          device.ReleasePooledTexture(next_res.value());
+          return st;
+        }
+        current_tex = next_res.value();
+        ran_beauty = true;
+      }
+    }
   }
 
   if (!ran_beauty) {

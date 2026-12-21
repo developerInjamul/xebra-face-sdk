@@ -1,0 +1,25 @@
+group 'com.xebra.facear.flutter'
+version '1.0.0-beta.1'
+
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'com.xebra.facear.flutter'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'com.xebra:facear-sdk:1.0.0-beta01'
+}

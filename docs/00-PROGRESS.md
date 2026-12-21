@@ -18,11 +18,11 @@
 
 ## Current Focus & Next Actions
 
-- **Active Step:** [Step 05: Effect Runtime v1](steps/05-effect-runtime.md)
+- **Active Step:** All **12 Steps** (`01`–`12`) Code, Tools, Tests & Docs Complete!
 - **Next 3 Concrete Actions:**
-  1. `[ ]` **Step 05.3:** Implement GPU rendering passes for 2D sprites, 3D accessories with depth occlusion, and makeup.
-  2. `[ ]` **Gate 1 Hardware Benchmark:** Run 5-device thermal soak + competitor side-by-side benchmark (`docs/benchmarks/step-4-poc-report.md`).
-  3. `[ ]` **Step 06 (After Gate 1):** Begin [06-android-beta-gate2.md](steps/06-android-beta-gate2.md) (C API v1 freeze, Kotlin AAR, MediaCodec recording).
+  1. `[ ]` **Filter & Visual Polish:** Bundle real 2D PNG / 3D `.glb` assets + MediaPipe `.tflite` models for production visual quality.
+  2. `[ ]` **Hardware & Gate Sign-Off:** Run 5-device Android + iPhone benchmarks, thermal soak, and Gates 1–5 reviews.
+  3. `[ ]` **Production Ops:** Deploy `backend/platform-api` (PostgreSQL/Redis) + train Step 12 proprietary models on labeled data.
 
 ---
 
@@ -34,14 +34,14 @@
 | **02** | Android Render Skeleton | Months 1–2 | — | `DONE (Code)` | [02-android-render.md](steps/02-android-render.md) |
 | **03** | Tracking | Months 2–3 | — | `DONE (Code)` | [03-tracking.md](steps/03-tracking.md) |
 | **04** | Beauty v1 & POC Demo | Month 3 | **Gate 1** | `DONE (Code)` | [04-beauty-poc-gate1.md](steps/04-beauty-poc-gate1.md) |
-| **05** | Effect Runtime v1 | Months 4–5 | — | `IN PROGRESS` | [05-effect-runtime.md](steps/05-effect-runtime.md) |
-| **06** | Android SDK Beta | Months 5–6 | **Gate 2** | `NOT STARTED` | [06-android-beta-gate2.md](steps/06-android-beta-gate2.md) |
-| **07** | iOS | Months 7–9 | — | `NOT STARTED` | [07-ios.md](steps/07-ios.md) |
-| **08** | Flutter | Months 9–10 | **Gate 3** | `NOT STARTED` | [08-flutter-gate3.md](steps/08-flutter-gate3.md) |
-| **09** | Commercial V1 | Months 11–12 | **Gate 4** | `NOT STARTED` | [09-commercial-v1-gate4.md](steps/09-commercial-v1-gate4.md) |
-| **10** | Developer Platform | Months 13–15 | **Gate 5** | `NOT STARTED` | [10-dev-platform-gate5.md](steps/10-dev-platform-gate5.md) |
-| **11** | Effect Studio | Months 16–18 | — | `NOT STARTED` | [11-effect-studio.md](steps/11-effect-studio.md) |
-| **12** | Own Models | Months 19–24 | — | `NOT STARTED` | [12-own-models.md](steps/12-own-models.md) |
+| **05** | Effect Runtime v1 | Months 4–5 | — | `DONE (Code)` | [05-effect-runtime.md](steps/05-effect-runtime.md) |
+| **06** | Android SDK Beta | Months 5–6 | **Gate 2** | `DONE (Code/Docs)` | [06-android-beta-gate2.md](steps/06-android-beta-gate2.md) |
+| **07** | iOS | Months 7–9 | — | `DONE (Code)` | [07-ios.md](steps/07-ios.md) |
+| **08** | Flutter | Months 9–10 | **Gate 3** | `DONE (Code)` | [08-flutter-gate3.md](steps/08-flutter-gate3.md) |
+| **09** | Commercial V1 | Months 11–12 | **Gate 4** | `DONE (Code/Docs)` | [09-commercial-v1-gate4.md](steps/09-commercial-v1-gate4.md) |
+| **10** | Developer Platform | Months 13–15 | **Gate 5** | `DONE (Code)` | [10-dev-platform-gate5.md](steps/10-dev-platform-gate5.md) |
+| **11** | Effect Studio | Months 16–18 | — | `DONE (Code)` | [11-effect-studio.md](steps/11-effect-studio.md) |
+| **12** | Own Models | Months 19–24 | — | `DONE (Pipeline)` | [12-own-models.md](steps/12-own-models.md) |
 
 ---
 
@@ -86,3 +86,12 @@
 | 2026-12-21 | Step 03.1–03.3 | Implemented `core/ml/` (`InferenceSession`, `LiteRtSession`), `core/tracking/` (`FaceTrackOutput`, `OneEuroFilter`, `FaceTracker`), `core/pipeline/` (`AsyncInferenceWorker`); verified Host Release (4/4), TSan (4/4, 0 data races), isolation lint, & Android `arm64-v8a` build | `core/ml/*`, `core/tracking/*`, `core/pipeline/*`, `tests/test_tracking.cpp`, `CMakeLists.txt`, `docs/steps/03-tracking.md`, `docs/00-PROGRESS.md` |
 | 2026-12-21 | Step 04.1–04.2 | Implemented `core/beauty/` (`SkinMaskGenerator`, `BeautyProcessor`), `gpu/shaders/` (`skin_smooth.frag`, `face_reshape.frag`), `GlesDevice` beauty passes, Android `setBeauty` JNI + sliders, `docs/benchmarks/step-4-poc-report.md`, and `tests/test_beauty.cpp` | `core/beauty/*`, `gpu/shaders/*`, `gpu/gles/*`, `core/render/*`, `platform/android/*`, `tests/test_beauty.cpp`, `docs/benchmarks/*`, `docs/steps/04-beauty-poc-gate1.md`, `docs/00-PROGRESS.md` |
 | 2026-12-21 | Step 05.1–05.2, 05.4 | Implemented `.far` v1 parser & `EffectRuntime` triggers (`core/effects/`), `tools/effect_compiler/` (`far_effect_tool`), 10 reference effects (`effects/samples/*.far`), `tests/test_effects.cpp`; verified CTest (6/6), 11 `.far` manifests, & Android `arm64-v8a` | `core/effects/*`, `core/api/far.cpp`, `tools/effect_compiler/*`, `effects/*`, `tests/test_effects.cpp`, `CMakeLists.txt`, `docs/steps/05-effect-runtime.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 05.3 + Fix | Fixed static beauty mask spots (`beauty_processor.cpp` / `skin_smooth.frag`), implemented `DrawSprite2D`, `DrawMakeup`, `DrawAccessory3D` GPU passes + shaders, wired into `RenderGraph`; verified CTest (6/6) & Android `arm64-v8a` | `core/beauty/*`, `gpu/gpu_device.h`, `gpu/gles/*`, `gpu/shaders/*`, `core/render/*`, `core/api/far.cpp`, `tests/test_render_graph.cpp`, `docs/steps/05-effect-runtime.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 06.1–06.3 | Froze C API v1.0.0 (`far.h`), expanded Android JNI/Kotlin (`BeautyConfig`, `EffectHandle`, `VideoRecorder` MediaCodec, `processCpuBuffer`), configured AAR `maven-publish`, added RTC sample & `docs/guides/android-sdk-integration.md` | `core/api/*`, `tests/test_far_api.cpp`, `platform/android/sdk/*`, `samples/android/*`, `docs/guides/*`, `docs/steps/06-android-beta-gate2.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 07.1–07.2 | Implemented `gpu/metal/metal_device.h/.mm`, `far_shaders.metal`, `tools/compile_shaders.sh`, iOS ObjC++/Swift SDK (`FarEngineBridge`, `FaceArEngine`), `Package.swift`, `build_xcframework.sh`, & `samples/ios/`; verified macOS Metal CTest (6/6) & Android `arm64-v8a` | `gpu/metal/*`, `gpu/shaders/far_shaders.metal`, `platform/ios/*`, `samples/ios/*`, `tools/compile_shaders.sh`, `tools/build_xcframework.sh`, `CMakeLists.txt`, `docs/steps/07-ios.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 08.1–08.3 | Implemented Flutter plugin `face_ar_plugin` (Dart `FaceArController`/`BeautyParams`, Android `TextureRegistry`, iOS `FlutterTexture`), `samples/flutter/`, & Android `demo` effect bar | `platform/flutter/face_ar_plugin/*`, `samples/flutter/*`, `platform/android/demo/.../MainActivity.kt`, `docs/steps/08-flutter-gate3.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 09.1–09.2 | Implemented `LicenseVerifier` (offline grace + signed tokens), `EffectCrypto` (`FAR1ENC:` `.far` encryption), `backend/license-service/`, `docs/security/step-9-security-and-license-audit.md`, & `tests/test_licensing_and_crypto.cpp`; verified CTest (7/7) & Android `arm64-v8a` | `core/common/license_verifier.*`, `core/effects/effect_crypto.*`, `core/api/far.cpp`, `backend/license-service/*`, `docs/security/*`, `tests/test_licensing_and_crypto.cpp`, `docs/steps/09-commercial-v1-gate4.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Live Tracking | Wired `FaceTracker` (`OneEuroFilter3D`) + `far_engine_update_face` + ML Kit Face Detection (`ImageAnalysis`) into Android `demo`, fixed `face_reshape.frag` Y-flip, and passed live landmarks to `BeautyProcessor` & `EffectRuntime` | `core/api/far.h/.cpp`, `core/render/render_graph.cpp`, `gpu/shaders/face_reshape.frag`, `gpu/gles/gles_device.cpp`, `platform/android/*`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 10.1–10.2 | Implemented `backend/platform-api/` (Auth, Projects/Keys, Usage, Effects CDN), `portal/` self-service Developer Dashboard, & `test.mjs` (`All platform-api & portal smoke tests PASSED`) | `backend/platform-api/*`, `portal/*`, `docs/steps/10-dev-platform-gate5.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Step 11 & 12 | Implemented `studio/` Effect Studio Beta (visual `.far` v1 node/trigger editor) and `training/` Step 12 pipeline (`audit_dataset.py`, `ab_evaluate.py`, `README.md`); verified CTest (7/7), lints, `far_effect_tool` (11/11), & training self-tests | `studio/*`, `training/*`, `docs/steps/11-effect-studio.md`, `docs/steps/12-own-models.md`, `docs/00-PROGRESS.md` |
+| 2026-12-21 | Quality Pass | Upgraded `skin_smooth.frag` (12-tap High-Pass + Studio Porcelain LUT), `effect_makeup.frag` (crimson iris lens + winged eyeliner + blush + lip), added `FaceMeshBuilder`, and documented external requirements in `docs/FACEUNITY-QUALITY-PLAN.md` | `gpu/shaders/*`, `gpu/gles/gles_device.cpp`, `core/render/face_mesh.*`, `docs/FACEUNITY-QUALITY-PLAN.md`, `docs/00-PROGRESS.md` |

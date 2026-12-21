@@ -12,17 +12,26 @@ import android.util.Size
 import android.view.Gravity
 import android.view.Surface
 import android.view.SurfaceHolder
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.FaceDetection
+import com.google.mlkit.vision.face.FaceDetectorOptions
+import com.google.mlkit.vision.face.FaceLandmark
+import com.xebra.facear.EffectHandle
 import com.xebra.facear.FaceArEngine
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.Executors
@@ -33,7 +42,15 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var glView: GLSurfaceView
     private val cameraExecutor = Executors.newSingleThreadExecutor()
+    private val analysisExecutor = Executors.newSingleThreadExecutor()
     private val engine by lazy { FaceArEngine() }
+    private val faceDetector by lazy {
+        val opts = FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+            .build()
+        FaceDetection.getClient(opts)
+    }
 
     private var oesTextureId: Int = 0
     private var surfaceTexture: SurfaceTexture? = null
@@ -51,6 +68,8 @@ class MainActivity : AppCompatActivity() {
     private var slimVal = 0.0f
     private var eyeVal = 0.0f
     private var whitenVal = 0.0f
+
+    private var activeEffect: EffectHandle? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -174,6 +193,45 @@ class MainActivity : AppCompatActivity() {
             Gravity.BOTTOM
         )
         root.addView(panel, lp)
+
+        // Top effect selector bar to visually test Step 05 GPU Effect Passes
+        val effectBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(16, 48, 16, 16)
+            setBackgroundColor(0x55000000)
+        }
+        val effectSpecs = listOf(
+            "None" to null,
+            "2D Sticker" to """{"version":1,"name":"2D Sticker","nodes":[{"id":"s1","type":"sprite_2d","anchor":"forehead","scale":1.1,"enabled":true}],"triggers":[]}""",
+            "Makeup" to """{"version":1,"name":"Makeup","nodes":[{"id":"m1","type":"makeup","anchor":"mouth","opacity":0.75,"enabled":true}],"triggers":[]}""",
+            "3D Glasses" to """{"version":1,"name":"3D Glasses","nodes":[{"id":"a1","type":"accessory_3d","anchor":"eye_bridge","scale":1.05,"depth_occlusion":true,"enabled":true}],"triggers":[]}"""
+        )
+        for ((label, json) in effectSpecs) {
+            val btn = Button(this).apply {
+                text = label
+                textSize = 11f
+                setOnClickListener {
+                    glView.queueEvent {
+                        activeEffect?.let { engine.unloadEffect(it) }
+                        activeEffect = null
+                        if (json != null) {
+                            val f = File(cacheDir, "${label.replace(" ", "_")}.far")
+                            f.writeText(json)
+                            activeEffect = engine.loadEffect(f.absolutePath)
+                        }
+                    }
+                }
+            }
+            effectBar.addView(btn)
+        }
+        val topLp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP
+        )
+        root.addView(effectBar, topLp)
+
         setContentView(root)
         engine.setBeauty(skinSmooth = smoothVal, whiten = whitenVal)
     }
@@ -199,6 +257,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @androidx.annotation.OptIn(ExperimentalGetImage::class)
     private fun bindCamera() {
         val providerFuture = ProcessCameraProvider.getInstance(this)
         providerFuture.addListener({
@@ -216,15 +275,77 @@ class MainActivity : AppCompatActivity() {
                 request.provideSurface(surface, cameraExecutor) { surface.release() }
             }
 
+            val analysis = ImageAnalysis.Builder()
+                .setTargetResolution(Size(720, 1280))
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
+
+            analysis.setAnalyzer(analysisExecutor) { imageProxy ->
+                val mediaImage = imageProxy.image
+                if (mediaImage == null) {
+                    imageProxy.close()
+                    return@setAnalyzer
+                }
+                val rot = imageProxy.imageInfo.rotationDegrees
+                val uprightW = if (rot == 90 || rot == 270) imageProxy.height.toFloat() else imageProxy.width.toFloat()
+                val uprightH = if (rot == 90 || rot == 270) imageProxy.width.toFloat() else imageProxy.height.toFloat()
+                val tsNs = imageProxy.imageInfo.timestamp
+
+                val input = InputImage.fromMediaImage(mediaImage, rot)
+                faceDetector.process(input)
+                    .addOnSuccessListener { faces ->
+                        val face = faces.firstOrNull()
+                        if (face == null) {
+                            engine.updateFace(tsNs, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
+                        } else {
+                            val b = face.boundingBox
+                            // Front camera preview is mirrored horizontally -> 1.0f - x
+                            val bx = 1.0f - (b.right / uprightW)
+                            val by = b.top / uprightH
+                            val bw = b.width() / uprightW
+                            val bh = b.height() / uprightH
+
+                            fun lm(type: Int, fbX: Float, fbY: Float): Pair<Float, Float> {
+                                val p = face.getLandmark(type)?.position ?: return fbX to fbY
+                                return (1.0f - p.x / uprightW) to (p.y / uprightH)
+                            }
+                            val (lex, ley) = lm(FaceLandmark.RIGHT_EYE, bx + bw * 0.35f, by + bh * 0.38f)
+                            val (rex, rey) = lm(FaceLandmark.LEFT_EYE, bx + bw * 0.65f, by + bh * 0.38f)
+                            val (nx, ny) = lm(FaceLandmark.NOSE_BASE, bx + bw * 0.5f, by + bh * 0.55f)
+                            val (mlx, mly) = lm(FaceLandmark.MOUTH_LEFT, bx + bw * 0.38f, by + bh * 0.72f)
+                            val (mrx, mry) = lm(FaceLandmark.MOUTH_RIGHT, bx + bw * 0.62f, by + bh * 0.72f)
+                            val mx = (mlx + mrx) * 0.5f
+                            val my = (mly + mry) * 0.5f
+                            val cx = bx + bw * 0.5f
+                            val cy = by + bh * 0.94f
+
+                            // Front camera preview is mirrored, so negate headEulerAngleZ for screen roll
+                            val rollDeg = -face.headEulerAngleZ
+
+                            engine.updateFace(
+                                tsNs, 0.95f,
+                                bx, by, bw, bh,
+                                lex, ley, rex, rey, nx, ny, mx, my, cx, cy,
+                                rollDeg
+                            )
+                        }
+                    }
+                    .addOnCompleteListener {
+                        imageProxy.close()
+                    }
+            }
+
             provider.unbindAll()
-            provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, preview)
+            provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, preview, analysis)
         }, ContextCompat.getMainExecutor(this))
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        faceDetector.close()
         engine.close()
         cameraExecutor.shutdown()
+        analysisExecutor.shutdown()
     }
 }
 
