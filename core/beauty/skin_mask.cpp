@@ -34,16 +34,22 @@ SkinMaskParams SkinMaskGenerator::ComputeParams(const tracking::FaceTrackOutput&
                      face.bbox.y + face.bbox.height * 0.5f};
   out.face_radii = {face.bbox.width * 0.45f, face.bbox.height * 0.48f};
 
-  // Use canonical MediaPipe landmark indices when full 468 mesh is present;
-  // otherwise derive proportional facial feature regions from bbox.
+  // Use canonical 468-point MediaPipe landmark indices when full mesh is present.
   if (face.landmarks.size() >= 468u) {
-    out.left_eye_center = {face.landmarks[33].x, face.landmarks[33].y};
-    out.right_eye_center = {face.landmarks[263].x, face.landmarks[263].y};
+    // True iris/pupil centers = midpoint of outer & inner eye corners
+    out.left_eye_center = {(face.landmarks[33].x + face.landmarks[133].x) * 0.5f,
+                           (face.landmarks[33].y + face.landmarks[133].y) * 0.5f};
+    out.right_eye_center = {(face.landmarks[362].x + face.landmarks[263].x) * 0.5f,
+                            (face.landmarks[362].y + face.landmarks[263].y) * 0.5f};
     const float iod = (out.right_eye_center - out.left_eye_center).Length();
     out.eye_radius = std::fmax(iod * 0.22f, 0.02f);
+
     out.mouth_center = {(face.landmarks[13].x + face.landmarks[14].x) * 0.5f,
                         (face.landmarks[13].y + face.landmarks[14].y) * 0.5f};
-    out.mouth_radii = {std::fmax(iod * 0.32f, 0.035f), std::fmax(iod * 0.14f, 0.018f)};
+    const float mouth_w = std::fabs(face.landmarks[291].x - face.landmarks[61].x);
+    const float mouth_h = std::fabs(face.landmarks[17].y - face.landmarks[0].y);
+    out.mouth_radii = {std::fmax(mouth_w * 0.52f, iod * 0.30f),
+                       std::fmax(mouth_h * 0.55f, iod * 0.13f)};
   } else {
     out.left_eye_center = {face.bbox.x + face.bbox.width * 0.35f,
                            face.bbox.y + face.bbox.height * 0.38f};

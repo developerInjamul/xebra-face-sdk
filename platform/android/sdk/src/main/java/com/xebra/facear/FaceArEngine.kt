@@ -158,6 +158,27 @@ class FaceArEngine(
         }
     }
 
+    fun updateMesh(
+        timestampNs: Long,
+        confidence: Float,
+        landmarksXyz: FloatArray?,
+        landmarkCount: Int,
+        headRollDeg: Float = 0f,
+        headYawDeg: Float = 0f
+    ) {
+        if (nativeHandle != 0L) {
+            nativeUpdateMesh(
+                nativeHandle,
+                timestampNs,
+                confidence,
+                landmarksXyz,
+                landmarkCount,
+                headRollDeg,
+                headYawDeg
+            )
+        }
+    }
+
     /** Must be called on EGL context loss / onSurfaceDestroyed. */
     fun releaseGpu() {
         if (nativeHandle != 0L) {
@@ -237,6 +258,15 @@ class FaceArEngine(
         chinX: Float,
         chinY: Float,
         headRollDeg: Float
+    )
+    private external fun nativeUpdateMesh(
+        handle: Long,
+        timestampNs: Long,
+        confidence: Float,
+        landmarksXyz: FloatArray?,
+        landmarkCount: Int,
+        headRollDeg: Float,
+        headYawDeg: Float
     )
     private external fun nativeReleaseGpu(handle: Long): Int
     private external fun nativeDestroy(handle: Long)
