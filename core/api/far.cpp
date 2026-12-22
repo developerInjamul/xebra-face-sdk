@@ -577,6 +577,56 @@ far_status_t far_engine_update_face(far_engine_t engine,
   }
 }
 
+far_status_t far_engine_update_mesh(far_engine_t engine,
+                                    int64_t timestamp_ns,
+                                    float confidence,
+                                    const float* landmarks_xyz,
+                                    uint32_t landmark_count,
+                                    float head_roll_deg,
+                                    float head_yaw_deg) {
+  if (engine == nullptr || !engine->initialized) {
+    return FAR_STATUS_NOT_INITIALIZED;
+  }
+
+  try {
+    far::tracking::FaceTrackOutput obs;
+    if (confidence > 0.0f && landmarks_xyz != nullptr && landmark_count >= 468u) {
+      obs.is_tracked = true;
+      obs.confidence = confidence;
+      obs.landmarks.resize(landmark_count);
+      float min_x = 1.0f, min_y = 1.0f, max_x = 0.0f, max_y = 0.0f;
+      for (uint32_t i = 0u; i < landmark_count; ++i) {
+        const float x = landmarks_xyz[i * 3u + 0u];
+        const float y = landmarks_xyz[i * 3u + 1u];
+        const float z = landmarks_xyz[i * 3u + 2u];
+        obs.landmarks[i] = {x, y, z};
+        min_x = std::min(min_x, x);
+        min_y = std::min(min_y, y);
+        max_x = std::max(max_x, x);
+        max_y = std::max(max_y, y);
+      }
+      obs.bbox = {min_x, min_y, std::max(max_x - min_x, 0.01f), std::max(max_y - min_y, 0.01f)};
+
+      const float r = head_roll_deg * (3.14159265358979323846f / 180.0f);
+      const float y_ang = head_yaw_deg * (3.14159265358979323846f / 180.0f);
+      obs.head_pose = far::Mat4f::Identity();
+      obs.head_pose.m[0] = std::cos(r);
+      obs.head_pose.m[1] = std::sin(r);
+      obs.head_pose.m[4] = -std::sin(r);
+      obs.head_pose.m[5] = std::cos(r);
+      obs.head_pose.m[8] = std::sin(y_ang);  // Yaw stored in m[8] per EffectRuntime contract
+    }
+
+    std::lock_guard<std::mutex> lock(engine->state_mutex);
+    engine->latest_tracking =
+        engine->face_tracker.UpdateWithObservation(obs.is_tracked ? &obs : nullptr, timestamp_ns);
+    engine->has_tracking = !engine->latest_tracking.faces.empty();
+    return FAR_STATUS_OK;
+  } catch (...) {
+    return FAR_STATUS_INTERNAL_ERROR;
+  }
+}
+
 const char* far_engine_get_last_error(far_engine_t engine) {
   if (engine == nullptr) {
     return "Engine handle is NULL";

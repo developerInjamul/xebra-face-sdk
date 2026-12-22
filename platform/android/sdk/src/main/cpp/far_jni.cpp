@@ -212,6 +212,30 @@ Java_com_xebra_facear_FaceArEngine_nativeUpdateFace(JNIEnv* /*env*/,
                          mouth_x, mouth_y, chin_x, chin_y, head_roll_deg);
 }
 
+JNIEXPORT void JNICALL
+Java_com_xebra_facear_FaceArEngine_nativeUpdateMesh(JNIEnv* env,
+                                                    jobject /*thiz*/,
+                                                    jlong handle,
+                                                    jlong timestamp_ns,
+                                                    jfloat confidence,
+                                                    jfloatArray landmarks_xyz,
+                                                    jint landmark_count,
+                                                    jfloat head_roll_deg,
+                                                    jfloat head_yaw_deg) {
+  far_engine_t engine = FromHandle(handle);
+  if (engine == nullptr) return;
+  if (landmarks_xyz == nullptr || landmark_count <= 0) {
+    far_engine_update_mesh(engine, timestamp_ns, 0.0f, nullptr, 0u, 0.0f, 0.0f);
+    return;
+  }
+  jfloat* ptr = env->GetFloatArrayElements(landmarks_xyz, nullptr);
+  if (ptr != nullptr) {
+    far_engine_update_mesh(engine, timestamp_ns, confidence, ptr,
+                           static_cast<uint32_t>(landmark_count), head_roll_deg, head_yaw_deg);
+    env->ReleaseFloatArrayElements(landmarks_xyz, ptr, JNI_ABORT);
+  }
+}
+
 JNIEXPORT jint JNICALL
 Java_com_xebra_facear_FaceArEngine_nativeReleaseGpu(JNIEnv* /*env*/,
                                                     jobject /*thiz*/,

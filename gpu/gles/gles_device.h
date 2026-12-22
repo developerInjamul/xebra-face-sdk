@@ -68,6 +68,7 @@ class GlesDevice final : public GpuDevice {
   uint32_t ingest_oes_program_ = 0u;
   uint32_t ingest_2d_program_ = 0u;
   uint32_t passthrough_program_ = 0u;
+  uint32_t beauty_blur_h_program_ = 0u;
   uint32_t beauty_smooth_program_ = 0u;
   uint32_t face_reshape_program_ = 0u;
   uint32_t sprite2d_program_ = 0u;

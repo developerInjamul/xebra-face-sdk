@@ -20,9 +20,9 @@ enum class TrackerState {
 
 struct FaceTrackerConfig {
   float min_detection_confidence = 0.5f;
-  uint32_t max_hold_frames = 3u;
-  float filter_min_cutoff = 1.2f;
-  float filter_beta = 0.08f;
+  uint32_t max_hold_frames = 12u;
+  float filter_min_cutoff = 2.0f;
+  float filter_beta = 20.0f;
 };
 
 /// Coordinates detect -> track-by-ROI -> re-detect on loss, temporal One Euro

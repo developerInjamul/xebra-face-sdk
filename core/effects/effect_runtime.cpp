@@ -21,8 +21,11 @@ Vec2f ResolveAnchorUv(const std::string& anchor, const tracking::FaceTrackOutput
     return {face->landmarks[10].x, face->landmarks[10].y};
   }
   if (anchor == "eye_bridge" && face->landmarks.size() >= 468u) {
-    return {(face->landmarks[33].x + face->landmarks[263].x) * 0.5f,
-            (face->landmarks[33].y + face->landmarks[263].y) * 0.5f};
+    const float lx = (face->landmarks[33].x + face->landmarks[133].x) * 0.5f;
+    const float ly = (face->landmarks[33].y + face->landmarks[133].y) * 0.5f;
+    const float rx = (face->landmarks[362].x + face->landmarks[263].x) * 0.5f;
+    const float ry = (face->landmarks[362].y + face->landmarks[263].y) * 0.5f;
+    return {(lx + rx) * 0.5f, (ly + ry) * 0.5f};
   }
   if (anchor == "nose_tip" && face->landmarks.size() >= 468u) {
     return {face->landmarks[1].x, face->landmarks[1].y};

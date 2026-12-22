@@ -40,22 +40,33 @@ BeautyFramePlan BeautyProcessor::BuildPlan(const far_beauty_params_t& params,
   if (wants_reshape && face.bbox.IsValid()) {
     plan.run_reshape = true;
     plan.reshape.enabled = true;
-    plan.reshape.face_center = plan.mask.face_center;
     plan.reshape.left_eye = plan.mask.left_eye_center;
     plan.reshape.right_eye = plan.mask.right_eye_center;
-    plan.reshape.face_radius = std::fmax(face.bbox.width, face.bbox.height) * 0.5f;
-    plan.reshape.nose_tip = (face.landmarks.size() >= 468u)
-                                ? Vec2f{face.landmarks[1].x, face.landmarks[1].y}
-                                : Vec2f{plan.mask.face_center.x,
-                                        face.bbox.y + face.bbox.height * 0.55f};
-    plan.reshape.chin = (face.landmarks.size() >= 468u)
-                            ? Vec2f{face.landmarks[152].x, face.landmarks[152].y}
-                            : Vec2f{plan.mask.face_center.x,
-                                    face.bbox.y + face.bbox.height * 0.92f};
-    plan.reshape.face_slim = face_slim;
-    plan.reshape.eye_enlarge = eye_enlarge;
-    plan.reshape.nose_slim = nose_slim;
-    plan.reshape.chin_length = chin_length;
+
+    if (face.landmarks.size() >= 468u) {
+      // Derive center & radius from OneEuro-filtered landmarks so raw bbox jitter cannot cause blink/shake.
+      const Vec2f forehead{face.landmarks[10].x, face.landmarks[10].y};
+      const Vec2f chin{face.landmarks[152].x, face.landmarks[152].y};
+      plan.reshape.face_center = {(forehead.x + chin.x) * 0.5f,
+                                  (forehead.y + chin.y) * 0.5f};
+      const float face_h = (chin - forehead).Length();
+      plan.reshape.face_radius = std::fmax(face_h * 0.52f, 0.05f);
+      plan.reshape.nose_tip = {face.landmarks[1].x, face.landmarks[1].y};
+      plan.reshape.chin = chin;
+    } else {
+      plan.reshape.face_center = plan.mask.face_center;
+      plan.reshape.face_radius = std::fmax(face.bbox.width, face.bbox.height) * 0.5f;
+      plan.reshape.nose_tip = {plan.mask.face_center.x,
+                               face.bbox.y + face.bbox.height * 0.55f};
+      plan.reshape.chin = {plan.mask.face_center.x,
+                           face.bbox.y + face.bbox.height * 0.92f};
+    }
+
+    const float hold_fade = Clamp(face.confidence / 0.5f, 0.0f, 1.0f);
+    plan.reshape.face_slim = face_slim * hold_fade;
+    plan.reshape.eye_enlarge = eye_enlarge * hold_fade;
+    plan.reshape.nose_slim = nose_slim * hold_fade;
+    plan.reshape.chin_length = chin_length * hold_fade;
   }
 
   return plan;

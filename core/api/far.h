@@ -276,6 +276,18 @@ FAR_API far_status_t far_engine_update_face(far_engine_t engine,
                                             float head_roll_deg);
 
 /**
+ * @brief Pushes a dense 3D face mesh (up to 468 normalized [0,1] top-left XYZ points)
+ *        into the engine's temporal One-Euro tracker.
+ */
+FAR_API far_status_t far_engine_update_mesh(far_engine_t engine,
+                                            int64_t timestamp_ns,
+                                            float confidence,
+                                            const float* landmarks_xyz,
+                                            uint32_t landmark_count,
+                                            float head_roll_deg,
+                                            float head_yaw_deg);
+
+/**
  * @brief Returns the last error message recorded on the engine instance.
  */
 FAR_API const char* far_engine_get_last_error(far_engine_t engine);
