@@ -10,13 +10,26 @@ BeautyFramePlan BeautyProcessor::BuildPlan(const far_beauty_params_t& params,
   BeautyFramePlan plan;
   plan.skin_smooth = Clamp(params.skin_smooth, 0.0f, 1.0f);
   plan.whiten = Clamp(params.whiten, 0.0f, 1.0f);
+  plan.rosy = Clamp(params.rosy, 0.0f, 1.0f);
+  plan.acne = Clamp(params.acne, 0.0f, 1.0f);
+  plan.clarity = Clamp(params.clarity, 0.0f, 1.0f);
+  plan.sharpen = Clamp(params.sharpen, 0.0f, 1.0f);
+  plan.face_3d = Clamp(params.face_3d, 0.0f, 1.0f);
+  plan.bright_eye = Clamp(params.bright_eye, 0.0f, 1.0f);
+  plan.teeth_whiten = Clamp(params.teeth_whiten, 0.0f, 1.0f);
+  plan.dark_circle = Clamp(params.dark_circle, 0.0f, 1.0f);
+  plan.wrinkles = Clamp(params.wrinkles, 0.0f, 1.0f);
 
   const float face_slim = Clamp(params.face_slim, 0.0f, 1.0f);
   const float eye_enlarge = Clamp(params.eye_enlarge, 0.0f, 1.0f);
   const float nose_slim = Clamp(params.nose_slim, 0.0f, 1.0f);
   const float chin_length = Clamp(params.chin_length, -1.0f, 1.0f);
 
-  const bool wants_smooth = (plan.skin_smooth > 0.001f || plan.whiten > 0.001f);
+  const bool wants_smooth =
+      (plan.skin_smooth > 0.001f || plan.whiten > 0.001f || plan.rosy > 0.001f ||
+       plan.acne > 0.001f || plan.clarity > 0.001f || plan.sharpen > 0.001f ||
+       plan.face_3d > 0.001f || plan.bright_eye > 0.001f || plan.teeth_whiten > 0.001f ||
+       plan.dark_circle > 0.001f || plan.wrinkles > 0.001f);
   const bool wants_reshape = (face_slim > 0.001f || eye_enlarge > 0.001f ||
                               nose_slim > 0.001f || std::fabs(chin_length) > 0.001f);
 

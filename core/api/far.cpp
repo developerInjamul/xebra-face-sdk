@@ -328,7 +328,8 @@ far_status_t far_engine_process(far_engine_t engine,
         engine->gpu_initialized = true;
         far::Result<far::gpu::TextureHandle> render_res =
             engine->render_graph.Execute(*engine->gpu_device, *in_frame, &beauty_plan,
-                                         &effect_plans);
+                                         &effect_plans,
+                                         engine->has_tracking ? &engine->latest_tracking : nullptr);
         if (!render_res.ok()) {
           set_error(engine, render_res.status().message());
           return render_res.status().ToCStatus();
@@ -406,6 +407,15 @@ far_status_t far_set_beauty(far_engine_t engine, const far_beauty_params_t* para
     clamped.nose_slim = far::Clamp(clamped.nose_slim, 0.0f, 1.0f);
     clamped.chin_length = far::Clamp(clamped.chin_length, -1.0f, 1.0f);
     clamped.whiten = far::Clamp(clamped.whiten, 0.0f, 1.0f);
+    clamped.rosy = far::Clamp(clamped.rosy, 0.0f, 1.0f);
+    clamped.acne = far::Clamp(clamped.acne, 0.0f, 1.0f);
+    clamped.clarity = far::Clamp(clamped.clarity, 0.0f, 1.0f);
+    clamped.sharpen = far::Clamp(clamped.sharpen, 0.0f, 1.0f);
+    clamped.face_3d = far::Clamp(clamped.face_3d, 0.0f, 1.0f);
+    clamped.bright_eye = far::Clamp(clamped.bright_eye, 0.0f, 1.0f);
+    clamped.teeth_whiten = far::Clamp(clamped.teeth_whiten, 0.0f, 1.0f);
+    clamped.dark_circle = far::Clamp(clamped.dark_circle, 0.0f, 1.0f);
+    clamped.wrinkles = far::Clamp(clamped.wrinkles, 0.0f, 1.0f);
 
     std::lock_guard<std::mutex> lock(engine->state_mutex);
     engine->beauty_params = clamped;

@@ -63,14 +63,26 @@ class FaceArEngine(
     }
 
     fun setBeauty(config: BeautyConfig) {
-        setBeauty(
-            skinSmooth = config.skinSmooth,
-            faceSlim = config.faceSlim,
-            eyeEnlarge = config.eyeEnlarge,
-            noseSlim = config.noseSlim,
-            chinLength = config.chinLength,
-            whiten = config.whiten
-        )
+        if (nativeHandle != 0L) {
+            nativeSetBeautyFull(
+                nativeHandle,
+                config.skinSmooth,
+                config.faceSlim,
+                config.eyeEnlarge,
+                config.noseSlim,
+                config.chinLength,
+                config.whiten,
+                config.rosy,
+                config.acne,
+                config.clarity,
+                config.sharpen,
+                config.face3d,
+                config.brightEye,
+                config.teethWhiten,
+                config.darkCircle,
+                config.wrinkles
+            )
+        }
     }
 
     fun processCpuBuffer(
@@ -219,6 +231,24 @@ class FaceArEngine(
         noseSlim: Float,
         chinLength: Float,
         whiten: Float
+    ): Int
+    private external fun nativeSetBeautyFull(
+        handle: Long,
+        skinSmooth: Float,
+        faceSlim: Float,
+        eyeEnlarge: Float,
+        noseSlim: Float,
+        chinLength: Float,
+        whiten: Float,
+        rosy: Float,
+        acne: Float,
+        clarity: Float,
+        sharpen: Float,
+        face3d: Float,
+        brightEye: Float,
+        teethWhiten: Float,
+        darkCircle: Float,
+        wrinkles: Float
     ): Int
     private external fun nativeProcessCpuBuffer(
         handle: Long,

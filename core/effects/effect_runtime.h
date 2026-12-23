@@ -21,6 +21,7 @@ struct ActiveEffectNode {
   float scale = 1.0f;
   float opacity = 1.0f;
   float roll_rad = 0.0f;
+  float color_rgba[4] = {0.78f, 0.14f, 0.26f, 1.0f};
   bool depth_occlusion = false;
 };
 

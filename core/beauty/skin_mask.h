@@ -21,6 +21,11 @@ struct SkinMaskParams {
   float eye_radius = 0.05f;
   Vec2f mouth_center{0.5f, 0.65f};
   Vec2f mouth_radii{0.09f, 0.045f};
+  Vec2f forehead_center{0.5f, 0.30f};
+  Vec2f nose_bridge{0.5f, 0.48f};
+  Vec2f left_cheek{0.35f, 0.54f};
+  Vec2f right_cheek{0.65f, 0.54f};
+  float mouth_open = 0.0f;
 };
 
 /// Generates an R8 CPU skin mask (for testing/fallback) and GPU SkinMaskParams

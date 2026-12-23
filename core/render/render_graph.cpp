@@ -1,5 +1,7 @@
 #include "core/render/render_graph.h"
 
+#include "core/render/face_mesh.h"
+
 #include <cstring>
 
 namespace far {
@@ -9,7 +11,8 @@ Result<gpu::TextureHandle> RenderGraph::Execute(
     gpu::GpuDevice& device,
     const far_frame_t& in_frame,
     const beauty::BeautyFramePlan* beauty_plan,
-    const std::vector<effects::EffectRenderPlan>* effect_plans) {
+    const std::vector<effects::EffectRenderPlan>* effect_plans,
+    const tracking::TrackingResult* tracking) {
   Status init_st = device.Initialize();
   if (!init_st.ok()) {
     return init_st;
@@ -67,6 +70,15 @@ Result<gpu::TextureHandle> RenderGraph::Execute(
     smooth.target = next_res.value();
     smooth.smooth_strength = beauty_plan->skin_smooth;
     smooth.whiten_strength = beauty_plan->whiten;
+    smooth.rosy_strength = beauty_plan->rosy;
+    smooth.acne_strength = beauty_plan->acne;
+    smooth.clarity_strength = beauty_plan->clarity;
+    smooth.sharpen_strength = beauty_plan->sharpen;
+    smooth.face_3d_strength = beauty_plan->face_3d;
+    smooth.bright_eye_strength = beauty_plan->bright_eye;
+    smooth.teeth_strength = beauty_plan->teeth_whiten;
+    smooth.dark_circle_strength = beauty_plan->dark_circle;
+    smooth.wrinkles_strength = beauty_plan->wrinkles;
     smooth.face_center[0] = beauty_plan->mask.face_center.x;
     smooth.face_center[1] = beauty_plan->mask.face_center.y;
     smooth.face_radii[0] = beauty_plan->mask.face_radii.x;
@@ -80,6 +92,15 @@ Result<gpu::TextureHandle> RenderGraph::Execute(
     smooth.mouth_center[1] = beauty_plan->mask.mouth_center.y;
     smooth.mouth_radii[0] = beauty_plan->mask.mouth_radii.x;
     smooth.mouth_radii[1] = beauty_plan->mask.mouth_radii.y;
+    smooth.forehead_center[0] = beauty_plan->mask.forehead_center.x;
+    smooth.forehead_center[1] = beauty_plan->mask.forehead_center.y;
+    smooth.nose_bridge[0] = beauty_plan->mask.nose_bridge.x;
+    smooth.nose_bridge[1] = beauty_plan->mask.nose_bridge.y;
+    smooth.left_cheek[0] = beauty_plan->mask.left_cheek.x;
+    smooth.left_cheek[1] = beauty_plan->mask.left_cheek.y;
+    smooth.right_cheek[0] = beauty_plan->mask.right_cheek.x;
+    smooth.right_cheek[1] = beauty_plan->mask.right_cheek.y;
+    smooth.mouth_open = beauty_plan->mask.mouth_open;
 
     Status st = device.DrawBeautySmooth(smooth);
     device.ReleasePooledTexture(current_tex);
@@ -115,6 +136,24 @@ Result<gpu::TextureHandle> RenderGraph::Execute(
     reshape.eye_enlarge = beauty_plan->reshape.eye_enlarge;
     reshape.nose_slim = beauty_plan->reshape.nose_slim;
     reshape.chin_length = beauty_plan->reshape.chin_length;
+
+    ReshapeMeshData reshape_mesh;
+    if (tracking != nullptr && !tracking->faces.empty() &&
+        tracking->faces[0].landmarks.size() >= 468u) {
+      const float aspect =
+          target_desc.height > 0u
+              ? (static_cast<float>(target_desc.width) / static_cast<float>(target_desc.height))
+              : 1.0f;
+      reshape_mesh = FaceMeshBuilder::BuildReshapeGrid(
+          tracking->faces[0], reshape.face_slim, reshape.eye_enlarge,
+          reshape.nose_slim, reshape.chin_length, aspect);
+      if (!reshape_mesh.vertices.empty() && !reshape_mesh.indices.empty()) {
+        reshape.mesh_vertices = reinterpret_cast<const float*>(reshape_mesh.vertices.data());
+        reshape.mesh_vertex_count = static_cast<uint32_t>(reshape_mesh.vertices.size());
+        reshape.mesh_indices = reshape_mesh.indices.data();
+        reshape.mesh_index_count = static_cast<uint32_t>(reshape_mesh.indices.size());
+      }
+    }
 
     Status st = device.DrawFaceReshape(reshape);
     device.ReleasePooledTexture(current_tex);
@@ -169,6 +208,20 @@ Result<gpu::TextureHandle> RenderGraph::Execute(
             mk.eye_radius = beauty_plan->mask.eye_radius;
           }
           mk.mode = (node.anchor_uv.y > 0.55f) ? 0 : 1;
+          for (int c = 0; c < 4; ++c) {
+            mk.color_rgba[c] = node.color_rgba[c];
+          }
+          ReshapeMeshData lip_mesh;
+          if (tracking != nullptr && !tracking->faces.empty() &&
+              tracking->faces[0].landmarks.size() >= 468u) {
+            lip_mesh = FaceMeshBuilder::BuildFeatheredLipMesh(tracking->faces[0]);
+            if (!lip_mesh.vertices.empty() && !lip_mesh.indices.empty()) {
+              mk.mesh_vertices = reinterpret_cast<const float*>(lip_mesh.vertices.data());
+              mk.mesh_vertex_count = static_cast<uint32_t>(lip_mesh.vertices.size());
+              mk.mesh_indices = lip_mesh.indices.data();
+              mk.mesh_index_count = static_cast<uint32_t>(lip_mesh.indices.size());
+            }
+          }
           st = device.DrawMakeup(mk);
         } else if (node.type == effects::EffectNodeType::Accessory3D) {
           gpu::Accessory3DParams acc;

@@ -27,6 +27,15 @@ struct BeautyFramePlan {
   bool run_reshape = false;
   float skin_smooth = 0.0f;
   float whiten = 0.0f;
+  float rosy = 0.0f;
+  float acne = 0.0f;
+  float clarity = 0.0f;
+  float sharpen = 0.0f;
+  float face_3d = 0.0f;
+  float bright_eye = 0.0f;
+  float teeth_whiten = 0.0f;
+  float dark_circle = 0.0f;
+  float wrinkles = 0.0f;
   SkinMaskParams mask{};
   ReshapeUniforms reshape{};
 };

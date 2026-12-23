@@ -64,6 +64,9 @@ class GlesDevice final : public GpuDevice {
   uint32_t fbo_ = 0u;
   uint32_t quad_vao_ = 0u;
   uint32_t quad_vbo_ = 0u;
+  uint32_t mesh_vao_ = 0u;
+  uint32_t mesh_vbo_ = 0u;
+  uint32_t mesh_ibo_ = 0u;
 
   uint32_t ingest_oes_program_ = 0u;
   uint32_t ingest_2d_program_ = 0u;
@@ -73,6 +76,7 @@ class GlesDevice final : public GpuDevice {
   uint32_t face_reshape_program_ = 0u;
   uint32_t sprite2d_program_ = 0u;
   uint32_t makeup_program_ = 0u;
+  uint32_t lip_mesh_program_ = 0u;
   uint32_t accessory3d_program_ = 0u;
 
   std::string active_pass_name_;

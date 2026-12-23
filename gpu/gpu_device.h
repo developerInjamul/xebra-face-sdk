@@ -85,6 +85,15 @@ struct BeautySmoothParams {
   TextureHandle target{};
   float smooth_strength = 0.0f;
   float whiten_strength = 0.0f;
+  float rosy_strength = 0.0f;
+  float acne_strength = 0.0f;
+  float clarity_strength = 0.0f;
+  float sharpen_strength = 0.0f;
+  float face_3d_strength = 0.0f;
+  float bright_eye_strength = 0.0f;
+  float teeth_strength = 0.0f;
+  float dark_circle_strength = 0.0f;
+  float wrinkles_strength = 0.0f;
   float face_center[2] = {0.5f, 0.5f};
   float face_radii[2] = {0.25f, 0.35f};
   float left_eye[2] = {0.4f, 0.42f};
@@ -92,6 +101,11 @@ struct BeautySmoothParams {
   float eye_radius = 0.05f;
   float mouth_center[2] = {0.5f, 0.65f};
   float mouth_radii[2] = {0.09f, 0.045f};
+  float forehead_center[2] = {0.5f, 0.30f};
+  float nose_bridge[2] = {0.5f, 0.48f};
+  float left_cheek[2] = {0.35f, 0.54f};
+  float right_cheek[2] = {0.65f, 0.54f};
+  float mouth_open = 0.0f;
 };
 
 struct FaceReshapeParams {
@@ -107,6 +121,11 @@ struct FaceReshapeParams {
   float eye_enlarge = 0.0f;
   float nose_slim = 0.0f;
   float chin_length = 0.0f;
+  // Optional 468-pt landmark-warped grid (stride 4 floats: pos_x, pos_y, u, v).
+  const float* mesh_vertices = nullptr;
+  uint32_t mesh_vertex_count = 0u;
+  const uint16_t* mesh_indices = nullptr;
+  uint32_t mesh_index_count = 0u;
 };
 
 struct Sprite2DParams {
@@ -130,6 +149,11 @@ struct MakeupParams {
   float color_rgba[4] = {0.75f, 0.12f, 0.25f, 1.0f};
   float opacity = 0.7f;
   int32_t mode = 0;  // 0 = lipstick, 1 = eyeliner/shadow, 2 = blush
+  // Optional 468-pt lip ring mesh (stride 4 floats: pos_x, pos_y, u, v).
+  const float* mesh_vertices = nullptr;
+  uint32_t mesh_vertex_count = 0u;
+  const uint16_t* mesh_indices = nullptr;
+  uint32_t mesh_index_count = 0u;
 };
 
 struct Accessory3DParams {
