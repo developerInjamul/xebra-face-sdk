@@ -399,16 +399,13 @@ class MainActivity : AppCompatActivity() {
 
         fun applyLookPreset(idx: Int) {
             activeLookIdx = idx
-            // Only "Fine" is active while tuning tools one-by-one; all other tools stay 0.
-            acneVal = 0f; whitenVal = 0f; rosyVal = 0f
             clarityVal = 0f; sharpenVal = 0f; face3dVal = 0f
             brightEyeVal = 0f; teethVal = 0f; darkCircleVal = 0f; wrinklesVal = 0f
-            smoothVal = when (idx) {
-                0 -> 0.55f
-                1 -> 0.70f
-                2 -> 0.85f
-                3 -> 1.00f
-                else -> 0.55f
+            when (idx) {
+                0 -> { smoothVal = 0.55f; acneVal = 0f; whitenVal = 0f; rosyVal = 0f }
+                1 -> { smoothVal = 0.60f; acneVal = 0.35f; whitenVal = 0.45f; rosyVal = 0.35f }
+                2 -> { smoothVal = 0.75f; acneVal = 0.50f; whitenVal = 0.65f; rosyVal = 0.45f }
+                3 -> { smoothVal = 0.85f; acneVal = 0.60f; whitenVal = 0.75f; rosyVal = 0.55f }
             }
         }
 
