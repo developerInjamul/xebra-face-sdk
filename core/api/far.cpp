@@ -416,6 +416,11 @@ far_status_t far_set_beauty(far_engine_t engine, const far_beauty_params_t* para
     clamped.teeth_whiten = far::Clamp(clamped.teeth_whiten, 0.0f, 1.0f);
     clamped.dark_circle = far::Clamp(clamped.dark_circle, 0.0f, 1.0f);
     clamped.wrinkles = far::Clamp(clamped.wrinkles, 0.0f, 1.0f);
+    clamped.v_face = far::Clamp(clamped.v_face, 0.0f, 1.0f);
+    clamped.cheekbone = far::Clamp(clamped.cheekbone, 0.0f, 1.0f);
+    clamped.forehead = far::Clamp(clamped.forehead, -1.0f, 1.0f);
+    clamped.mouth_size = far::Clamp(clamped.mouth_size, -1.0f, 1.0f);
+    clamped.smile = far::Clamp(clamped.smile, 0.0f, 1.0f);
 
     std::lock_guard<std::mutex> lock(engine->state_mutex);
     engine->beauty_params = clamped;

@@ -20,6 +20,11 @@ float QuinticFalloff(float k) {
   return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
 }
 
+float SmoothStep(float edge0, float edge1, float x) {
+  const float t = std::fmin(std::fmax((x - edge0) / (edge1 - edge0), 0.0f), 1.0f);
+  return t * t * (3.0f - 2.0f * t);
+}
+
 Vec2f PullToward(Vec2f p, Vec2f anchor, Vec2f target, float radius, float strength) {
   const float dist = (p - anchor).Length();
   if (dist < radius && radius > 1e-4f) {
@@ -37,7 +42,7 @@ Vec2f EnlargeEye(Vec2f p, Vec2f center, Vec2f right_dir, Vec2f up_dir,
   const float dist = std::sqrt(dx * dx + dy * dy);
   if (dist < 1.0f) {
     const float w = QuinticFalloff(1.0f - dist);
-    return p + d * (amount * 0.30f * w);
+    return p + d * (amount * 0.18f * w);
   }
   return p;
 }
@@ -181,22 +186,28 @@ ReshapeMeshData FaceMeshBuilder::BuildReshapeGrid(const tracking::FaceTrackOutpu
                                                   float chin_length,
                                                   float aspect,
                                                   uint32_t grid_cols,
-                                                  uint32_t grid_rows) {
+                                                  uint32_t grid_rows,
+                                                  float v_face,
+                                                  float cheekbone,
+                                                  float forehead,
+                                                  float mouth_size,
+                                                  float smile) {
   ReshapeMeshData out;
   if (face.landmarks.size() < 468u || grid_cols < 2u || grid_rows < 2u) {
     return out;
   }
 
   const float asp = (aspect > 0.01f) ? aspect : 1.0f;
-  const Vec2f forehead = LandmarkToIso(face, 10, asp);
+  const Vec2f forehead_pt = LandmarkToIso(face, 10, asp);
   const Vec2f chin = LandmarkToIso(face, 152, asp);
   const Vec2f nose_tip = LandmarkToIso(face, 1, asp);
 
-  const Vec2f axis_v = forehead - chin;
+  const Vec2f axis_v = forehead_pt - chin;
   const float face_h = std::fmax(axis_v.Length(), 0.05f);
   const Vec2f up_dir = axis_v * (1.0f / face_h);
   const Vec2f right_dir{up_dir.y, -up_dir.x};
   const float R = face_h * 0.52f;
+  const Vec2f fc = (forehead_pt + chin) * 0.5f;
 
   // Exact eye centers & widths from 468-point corners
   const Vec2f le_outer = LandmarkToIso(face, 33, asp);
@@ -214,17 +225,11 @@ ReshapeMeshData FaceMeshBuilder::BuildReshapeGrid(const tracking::FaceTrackOutpu
   const Vec2f nose_r = LandmarkToIso(face, 358, asp);
   const float nose_r_rad = std::fmax((nose_r - nose_l).Length() * 0.85f, R * 0.16f);
 
-  // Exact cheek & jawline contour anchors (left & right)
-  static constexpr size_t kLeftJaw[] = {234, 93, 132, 58, 172, 136};
-  static constexpr size_t kRightJaw[] = {454, 323, 361, 288, 397, 365};
-  static constexpr float kJawWeights[] = {0.45f, 0.78f, 1.0f, 1.0f, 0.82f, 0.52f};
-
-  std::vector<Vec2f> left_jaw(6);
-  std::vector<Vec2f> right_jaw(6);
-  for (size_t k = 0; k < 6; ++k) {
-    left_jaw[k] = LandmarkToIso(face, kLeftJaw[k], asp);
-    right_jaw[k] = LandmarkToIso(face, kRightJaw[k], asp);
-  }
+  // Exact mouth corners & center
+  const Vec2f mouth_l = LandmarkToIso(face, 61, asp);
+  const Vec2f mouth_r = LandmarkToIso(face, 291, asp);
+  const Vec2f mouth_c = (LandmarkToIso(face, 13, asp) + LandmarkToIso(face, 14, asp)) * 0.5f;
+  const float mouth_w = std::fmax((mouth_r - mouth_l).Length(), R * 0.28f);
 
   const uint32_t stride_x = grid_cols + 1u;
   const uint32_t stride_y = grid_rows + 1u;
@@ -250,31 +255,66 @@ ReshapeMeshData FaceMeshBuilder::BuildReshapeGrid(const tracking::FaceTrackOutpu
       Vec2f p{u * asp, v};
 
       if (eye_enlarge > 0.001f) {
-        p = EnlargeEye(p, le, right_dir, up_dir, le_w * 0.85f, le_w * 0.65f, eye_enlarge);
-        p = EnlargeEye(p, re, right_dir, up_dir, re_w * 0.85f, re_w * 0.65f, eye_enlarge);
+        p = EnlargeEye(p, le, right_dir, up_dir, le_w * 0.82f, le_w * 0.62f, eye_enlarge);
+        p = EnlargeEye(p, re, right_dir, up_dir, re_w * 0.82f, re_w * 0.62f, eye_enlarge);
       }
 
-      if (face_slim > 0.001f) {
-        const float jaw_rad = R * 0.34f;
-        const float slim_str = face_slim * 0.14f;
-        for (size_t k = 0; k < 6; ++k) {
-          // Pull cheek/jaw landmark inward toward the face midline at the same height
-          const Vec2f mid_l = nose_tip + up_dir * Dot(left_jaw[k] - nose_tip, up_dir);
-          const Vec2f mid_r = nose_tip + up_dir * Dot(right_jaw[k] - nose_tip, up_dir);
-          p = PullToward(p, left_jaw[k], mid_l, jaw_rad, slim_str * kJawWeights[k]);
-          p = PullToward(p, right_jaw[k], mid_r, jaw_rad, slim_str * kJawWeights[k]);
+      if (face_slim > 0.001f || v_face > 0.001f || cheekbone > 0.001f) {
+        static constexpr float kPi = 3.14159265f;
+        const Vec2f rel = (p - fc) * (1.0f / R);
+        const float x = Dot(rel, right_dir);
+        const float y = Dot(rel, up_dir);
+        const float hx = std::sin(std::fmin(std::fmax(x / 1.02f, -1.0f), 1.0f) * kPi);
+
+        float total_slim = 0.0f;
+        if (face_slim > 0.001f) {
+          const float below_eyes = SmoothStep(0.16f, -0.06f, y);
+          const float vy = std::exp(-std::pow((y + 0.28f) / 0.40f, 2.0f)) * below_eyes;
+          total_slim += face_slim * 0.085f * vy;
         }
+        if (v_face > 0.001f) {
+          const float below_mouth = SmoothStep(-0.12f, -0.34f, y);
+          const float vy = std::exp(-std::pow((y + 0.54f) / 0.28f, 2.0f)) * below_mouth;
+          total_slim += v_face * 0.075f * vy;
+        }
+        if (cheekbone > 0.001f) {
+          const float vy = std::exp(-std::pow((y + 0.06f) / 0.20f, 2.0f));
+          total_slim += cheekbone * 0.070f * vy;
+        }
+        p = p - right_dir * (total_slim * hx * R);
       }
 
       if (nose_slim > 0.001f) {
-        const float n_str = nose_slim * 0.22f;
+        const float n_str = nose_slim * 0.14f;
         p = PullToward(p, nose_l, nose_tip, nose_r_rad, n_str);
         p = PullToward(p, nose_r, nose_tip, nose_r_rad, n_str);
       }
 
       if (std::fabs(chin_length) > 0.001f) {
-        const Vec2f target = chin - up_dir * (chin_length * R * 0.14f);
-        p = PullToward(p, chin, target, R * 0.36f, 1.0f);
+        const Vec2f target = chin - up_dir * (chin_length * R * 0.085f);
+        p = PullToward(p, chin, target, R * 0.34f, 1.0f);
+      }
+
+      if (std::fabs(forehead) > 0.001f) {
+        const Vec2f target = forehead_pt + up_dir * (forehead * R * 0.075f);
+        p = PullToward(p, forehead_pt, target, R * 0.36f, 1.0f);
+      }
+
+      if (std::fabs(mouth_size) > 0.001f) {
+        const Vec2f dm = p - mouth_c;
+        const float m_rad = mouth_w * 0.85f;
+        const float dist = dm.Length();
+        if (dist < m_rad && m_rad > 1e-4f) {
+          const float w = QuinticFalloff(1.0f - dist / m_rad);
+          p = p + dm * (mouth_size * 0.14f * w);
+        }
+      }
+
+      if (smile > 0.001f) {
+        const float s_rad = mouth_w * 0.42f;
+        const Vec2f lift = up_dir * (smile * R * 0.055f);
+        p = PullToward(p, mouth_l, mouth_l + lift, s_rad, 1.0f);
+        p = PullToward(p, mouth_r, mouth_r + lift, s_rad, 1.0f);
       }
 
       const float out_u = std::fmin(std::fmax(p.x / asp, 0.0f), 1.0f);

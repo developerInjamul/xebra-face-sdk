@@ -204,7 +204,12 @@ Java_com_xebra_facear_FaceArEngine_nativeSetBeautyFull(JNIEnv* /*env*/,
                                                        jfloat bright_eye,
                                                        jfloat teeth_whiten,
                                                        jfloat dark_circle,
-                                                       jfloat wrinkles) {
+                                                       jfloat wrinkles,
+                                                       jfloat v_face,
+                                                       jfloat cheekbone,
+                                                       jfloat forehead,
+                                                       jfloat mouth_size,
+                                                       jfloat smile) {
   far_beauty_params_t params = far_beauty_params_default();
   params.skin_smooth = skin_smooth;
   params.face_slim = face_slim;
@@ -221,6 +226,11 @@ Java_com_xebra_facear_FaceArEngine_nativeSetBeautyFull(JNIEnv* /*env*/,
   params.teeth_whiten = teeth_whiten;
   params.dark_circle = dark_circle;
   params.wrinkles = wrinkles;
+  params.v_face = v_face;
+  params.cheekbone = cheekbone;
+  params.forehead = forehead;
+  params.mouth_size = mouth_size;
+  params.smile = smile;
   return static_cast<jint>(far_set_beauty(FromHandle(handle), &params));
 }
 

@@ -2,6 +2,7 @@
 
 > **Goal:** Upgrade our Android SDK & Demo from POC shaders (geometric ellipse skin mask + 5-point UV warp + procedural math makeup) to commercial **FaceUnity-grade** output (pixel-accurate skin smoothing, dense mesh reshape, UV-mapped realistic makeup, and complete Android UI).
 > **Scope Priority:** Complete **Android UI + Skin Smooth + Reshape + Beauty + Makeup** first. **2D/3D Stickers** are deferred until beauty/reshape/makeup reach FaceUnity parity.
+> **Beauty Tool Spec & Checklist:** See [BEAUTY-TOOLS-REFERENCE.md](BEAUTY-TOOLS-REFERENCE.md).
 
 ---
 

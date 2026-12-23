@@ -24,14 +24,21 @@ BeautyFramePlan BeautyProcessor::BuildPlan(const far_beauty_params_t& params,
   const float eye_enlarge = Clamp(params.eye_enlarge, 0.0f, 1.0f);
   const float nose_slim = Clamp(params.nose_slim, 0.0f, 1.0f);
   const float chin_length = Clamp(params.chin_length, -1.0f, 1.0f);
+  const float v_face = Clamp(params.v_face, 0.0f, 1.0f);
+  const float cheekbone = Clamp(params.cheekbone, 0.0f, 1.0f);
+  const float forehead_adj = Clamp(params.forehead, -1.0f, 1.0f);
+  const float mouth_size = Clamp(params.mouth_size, -1.0f, 1.0f);
+  const float smile = Clamp(params.smile, 0.0f, 1.0f);
 
   const bool wants_smooth =
       (plan.skin_smooth > 0.001f || plan.whiten > 0.001f || plan.rosy > 0.001f ||
        plan.acne > 0.001f || plan.clarity > 0.001f || plan.sharpen > 0.001f ||
        plan.face_3d > 0.001f || plan.bright_eye > 0.001f || plan.teeth_whiten > 0.001f ||
        plan.dark_circle > 0.001f || plan.wrinkles > 0.001f);
-  const bool wants_reshape = (face_slim > 0.001f || eye_enlarge > 0.001f ||
-                              nose_slim > 0.001f || std::fabs(chin_length) > 0.001f);
+  const bool wants_reshape =
+      (face_slim > 0.001f || eye_enlarge > 0.001f || nose_slim > 0.001f ||
+       std::fabs(chin_length) > 0.001f || v_face > 0.001f || cheekbone > 0.001f ||
+       std::fabs(forehead_adj) > 0.001f || std::fabs(mouth_size) > 0.001f || smile > 0.001f);
 
   if (!wants_smooth && !wants_reshape) {
     return plan;
@@ -66,6 +73,10 @@ BeautyFramePlan BeautyProcessor::BuildPlan(const far_beauty_params_t& params,
       plan.reshape.face_radius = std::fmax(face_h * 0.52f, 0.05f);
       plan.reshape.nose_tip = {face.landmarks[1].x, face.landmarks[1].y};
       plan.reshape.chin = chin;
+      plan.reshape.forehead_pt = forehead;
+      plan.reshape.mouth_center = plan.mask.mouth_center;
+      plan.reshape.mouth_l = {face.landmarks[61].x, face.landmarks[61].y};
+      plan.reshape.mouth_r = {face.landmarks[291].x, face.landmarks[291].y};
     } else {
       plan.reshape.face_center = plan.mask.face_center;
       plan.reshape.face_radius = std::fmax(face.bbox.width, face.bbox.height) * 0.5f;
@@ -73,6 +84,13 @@ BeautyFramePlan BeautyProcessor::BuildPlan(const far_beauty_params_t& params,
                                face.bbox.y + face.bbox.height * 0.55f};
       plan.reshape.chin = {plan.mask.face_center.x,
                            face.bbox.y + face.bbox.height * 0.92f};
+      plan.reshape.forehead_pt = {plan.mask.face_center.x,
+                                  face.bbox.y + face.bbox.height * 0.15f};
+      plan.reshape.mouth_center = plan.mask.mouth_center;
+      plan.reshape.mouth_l = {plan.mask.mouth_center.x - face.bbox.width * 0.16f,
+                              plan.mask.mouth_center.y};
+      plan.reshape.mouth_r = {plan.mask.mouth_center.x + face.bbox.width * 0.16f,
+                              plan.mask.mouth_center.y};
     }
 
     const float hold_fade = Clamp(face.confidence / 0.5f, 0.0f, 1.0f);
@@ -80,6 +98,11 @@ BeautyFramePlan BeautyProcessor::BuildPlan(const far_beauty_params_t& params,
     plan.reshape.eye_enlarge = eye_enlarge * hold_fade;
     plan.reshape.nose_slim = nose_slim * hold_fade;
     plan.reshape.chin_length = chin_length * hold_fade;
+    plan.reshape.v_face = v_face * hold_fade;
+    plan.reshape.cheekbone = cheekbone * hold_fade;
+    plan.reshape.forehead = forehead_adj * hold_fade;
+    plan.reshape.mouth_size = mouth_size * hold_fade;
+    plan.reshape.smile = smile * hold_fade;
   }
 
   return plan;

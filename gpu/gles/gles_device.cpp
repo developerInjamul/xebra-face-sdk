@@ -251,15 +251,32 @@ void main() {
     out_rgb = mix(out_rgb, clean_patch, acne_blend);
   }
 
-  // Dark Circle & Wrinkle targeted smoothing + gentle lift
-  out_rgb = mix(out_rgb, surface_blur + vec3(0.055, 0.045, 0.040), dark_circle_mask * u_dark_circle_strength * 0.62);
-  out_rgb = mix(out_rgb, surface_blur + vec3(0.030, 0.026, 0.024), wrinkle_mask * u_wrinkles_strength * 0.58);
+  // Gentle Dark Circle & Wrinkle targeted smoothing + natural tone-preserving lift
+  if (u_dark_circle_strength > 0.001) {
+    float dc_luma = dot(surface_blur, vec3(0.299, 0.587, 0.114));
+    float dc_safe = smoothstep(0.05, 0.24, dc_luma);
+    vec3 dc_target = surface_blur * (1.0 + 0.14 * dc_safe) + high_pass * 0.06;
+    out_rgb = mix(out_rgb, clamp(dc_target, 0.0, 1.0), dark_circle_mask * u_dark_circle_strength * 0.52);
+  }
+  if (u_wrinkles_strength > 0.001) {
+    float wr_luma = dot(surface_blur, vec3(0.299, 0.587, 0.114));
+    float wr_safe = smoothstep(0.05, 0.24, wr_luma);
+    vec3 wr_target = surface_blur * (1.0 + 0.09 * wr_safe) + high_pass * 0.06;
+    out_rgb = mix(out_rgb, clamp(wr_target, 0.0, 1.0), wrinkle_mask * u_wrinkles_strength * 0.50);
+  }
 
-  // Subtle positive-only micro-clarity on eyes/brows + user Sharpen/Clarity
-  vec3 detail_pos = max(orig.rgb - surface_blur, vec3(0.0));
-  out_rgb += clamp(detail_pos, vec3(0.0), vec3(0.08)) * (0.24 * eye_sparkle * max(fine_amt, u_whiten_strength));
-  out_rgb += clamp(orig.rgb - blur_center, vec3(-0.04), vec3(0.04)) * (0.35 * u_clarity_strength * face_oval);
-  out_rgb += clamp(orig.rgb - blur_center, vec3(0.0), vec3(0.08)) * (0.60 * u_sharpen_strength * mix(0.45, 1.0, eye_sparkle));
+  // Subtle positive-only micro-clarity on eyes/brows + Clarity (2D gentle micro-contrast) + 2D HD Sharpen
+  vec3 detail_2d = orig.rgb - surface_blur;
+  vec3 detail_pos = max(detail_2d, vec3(0.0));
+  out_rgb += clamp(detail_pos, vec3(0.0), vec3(0.06)) * (0.20 * eye_sparkle * max(fine_amt, u_whiten_strength));
+  if (u_clarity_strength > 0.001) {
+    vec3 clarity_delta = clamp(detail_2d, vec3(-0.018), vec3(0.032));
+    out_rgb += clarity_delta * (0.45 * u_clarity_strength * mix(0.35, 1.0, face_oval));
+  }
+  if (u_sharpen_strength > 0.001) {
+    vec3 sharp_delta = clamp(detail_pos, vec3(0.0), vec3(0.065));
+    out_rgb += sharp_delta * (0.65 * u_sharpen_strength * mix(0.35, 1.0, eye_sparkle));
+  }
 
   // Soft studio fill-light in face shadows
   float luma = dot(out_rgb, vec3(0.299, 0.587, 0.114));
@@ -290,19 +307,29 @@ void main() {
     final_rgb = mix(final_rgb, clamp(rosy_target, 0.0, 1.0), clamp(rosy_w * 0.45, 0.0, 1.0));
   }
 
-  // 3D Face Stereoscopic highlight
-  final_rgb += vec3(0.14, 0.13, 0.12) * (u_face_3d_strength * 0.55 * face_3d_mask * shadow_lock);
+  // 3D Face Stereoscopic Lighting: soft T-zone + cheekbone luminance lift (zero flat washout)
+  if (u_face_3d_strength > 0.001) {
+    float f3d_amt = u_face_3d_strength * face_3d_mask * shadow_lock;
+    vec3 tzone_lift = pow(max(final_rgb, vec3(0.001)), vec3(1.0 - 0.14 * f3d_amt));
+    final_rgb = mix(final_rgb, tzone_lift, 0.85 * f3d_amt);
+  }
 
-  // Bright Eye (sclera brighten without washing out dark pupil)
-  float sclera_mask = eye_area * smoothstep(0.32, 0.65, luma);
-  final_rgb = mix(final_rgb, min(final_rgb + vec3(0.18, 0.19, 0.20), vec3(1.0)), sclera_mask * u_bright_eye_strength * 0.75);
+  // Bright Eye: subtle sclera brighten + crisp eye sparkle (never harsh or glowing)
+  if (u_bright_eye_strength > 0.001) {
+    float sclera_mask = eye_area * smoothstep(0.32, 0.65, luma);
+    vec3 eye_bright = min(final_rgb + vec3(0.10, 0.11, 0.12), vec3(1.0));
+    final_rgb = mix(final_rgb, eye_bright, sclera_mask * u_bright_eye_strength * 0.55);
+    final_rgb += clamp(detail_pos, vec3(0.0), vec3(0.05)) * (0.25 * eye_area * u_bright_eye_strength);
+  }
 
-  // Teeth Whitening (desaturated bright pixels inside open mouth)
-  float teeth_chroma = 1.0 - smoothstep(0.03, 0.15, abs(orig.r - orig.b));
-  float teeth_mask = mouth_inner_mask * smoothstep(0.28, 0.62, luma) * teeth_chroma;
-  float teeth_luma = dot(final_rgb, vec3(0.299, 0.587, 0.114));
-  vec3 whiter_teeth = mix(final_rgb, vec3(min(teeth_luma + 0.14, 0.98)), 0.65);
-  final_rgb = mix(final_rgb, whiter_teeth, teeth_mask * u_teeth_strength);
+  // Teeth Whitening: gentle natural clean teeth inside open mouth
+  if (u_teeth_strength > 0.001) {
+    float teeth_chroma = 1.0 - smoothstep(0.03, 0.15, abs(orig.r - orig.b));
+    float teeth_mask = mouth_inner_mask * smoothstep(0.28, 0.62, luma) * teeth_chroma;
+    float teeth_luma = dot(final_rgb, vec3(0.299, 0.587, 0.114));
+    vec3 whiter_teeth = mix(final_rgb, vec3(min(teeth_luma + 0.10, 0.96)), 0.48);
+    final_rgb = mix(final_rgb, whiter_teeth, teeth_mask * u_teeth_strength);
+  }
 
   float beauty_on = clamp(max(fine_amt, max(u_whiten_strength, u_rosy_strength)), 0.0, 1.0);
   float final_luma = dot(final_rgb, vec3(0.299, 0.587, 0.114));
@@ -319,14 +346,27 @@ uniform vec2 u_left_eye;
 uniform vec2 u_right_eye;
 uniform vec2 u_nose_tip;
 uniform vec2 u_chin;
+uniform vec2 u_forehead_pt;
+uniform vec2 u_mouth_center;
+uniform vec2 u_mouth_l;
+uniform vec2 u_mouth_r;
 uniform float u_face_radius;
 uniform float u_aspect;
 uniform float u_face_slim;
+uniform float u_v_face;
+uniform float u_cheekbone;
 uniform float u_eye_enlarge;
 uniform float u_nose_slim;
 uniform float u_chin_length;
+uniform float u_forehead_adj;
+uniform float u_mouth_size;
+uniform float u_smile;
 in vec2 v_uv;
 out vec4 frag_color;
+float quintic_falloff(float k) {
+  float t = clamp(k, 0.0, 1.0);
+  return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
 vec2 enlarge_eye_elliptical(vec2 uv, vec2 center, vec2 right_dir, vec2 up_dir,
                             float rx, float ry, float amount) {
   vec2 d = uv - center;
@@ -334,16 +374,16 @@ vec2 enlarge_eye_elliptical(vec2 uv, vec2 center, vec2 right_dir, vec2 up_dir,
   float dy = dot(d, up_dir) / max(ry, 0.0001);
   float dist = sqrt(dx * dx + dy * dy);
   if (dist < 1.0) {
-    float k = 1.0 - dist;
-    return uv - d * (amount * 0.34 * k * k);
+    float w = quintic_falloff(1.0 - dist);
+    return uv - d * (amount * 0.28 * w);
   }
   return uv;
 }
 vec2 pull_toward(vec2 uv, vec2 anchor, vec2 target, float radius, float strength) {
   float dist = length(uv - anchor);
   if (dist < radius && radius > 0.0001) {
-    float k = 1.0 - dist / radius;
-    return uv - (target - anchor) * (strength * k * k);
+    float w = quintic_falloff(1.0 - dist / radius);
+    return uv - (target - anchor) * (strength * w);
   }
   return uv;
 }
@@ -358,36 +398,71 @@ void main() {
   vec2 re = to_iso(u_right_eye, asp);
   vec2 nt = to_iso(u_nose_tip, asp);
   vec2 ch = to_iso(u_chin, asp);
-  vec2 axis_v = fc - ch;
+  vec2 fh = to_iso(u_forehead_pt, asp);
+  vec2 mc = to_iso(u_mouth_center, asp);
+  vec2 ml = to_iso(u_mouth_l, asp);
+  vec2 mr = to_iso(u_mouth_r, asp);
+  vec2 axis_v = fh - ch;
   float axis_len = length(axis_v);
   vec2 up_dir = (axis_len > 0.001) ? (axis_v / axis_len) : vec2(0.0, 1.0);
   vec2 right_dir = vec2(up_dir.y, -up_dir.x);
   float R = max(u_face_radius, 0.001);
   if (u_eye_enlarge > 0.001) {
-    float rx = R * 0.21;
-    float ry = R * 0.16;
-    uv = enlarge_eye_elliptical(uv, le, right_dir, up_dir, rx, ry, u_eye_enlarge);
-    uv = enlarge_eye_elliptical(uv, re, right_dir, up_dir, rx, ry, u_eye_enlarge);
+    float eye_w = max(length(re - le) * 0.38, R * 0.19);
+    uv = enlarge_eye_elliptical(uv, le, right_dir, up_dir, eye_w, eye_w * 0.78, u_eye_enlarge);
+    uv = enlarge_eye_elliptical(uv, re, right_dir, up_dir, eye_w, eye_w * 0.78, u_eye_enlarge);
   }
-  if (u_face_slim > 0.001) {
+  if (u_face_slim > 0.001 || u_v_face > 0.001 || u_cheekbone > 0.001 || abs(u_forehead_adj) > 0.001) {
     vec2 rel = (uv - fc) / R;
     float x = dot(rel, right_dir);
     float y = dot(rel, up_dir);
-    float below_eyes = smoothstep(0.14, -0.06, y);
-    float vy = exp(-pow((y + 0.32) / 0.40, 2.0)) * below_eyes;
-    float hx = sin(clamp(x / 1.15, -1.0, 1.0) * 3.14159265);
-    float squeeze = u_face_slim * 0.11 * vy * hx;
-    uv += right_dir * (squeeze * R);
+    float hx = sin(clamp(x / 1.02, -1.0, 1.0) * 3.14159265);
+    float total_slim = 0.0;
+    if (u_face_slim > 0.001) {
+      float below_eyes = smoothstep(0.16, -0.06, y);
+      float vy = exp(-pow((y + 0.28) / 0.40, 2.0)) * below_eyes;
+      total_slim += u_face_slim * 0.090 * vy;
+    }
+    if (u_v_face > 0.001) {
+      float below_mouth = smoothstep(-0.12, -0.34, y);
+      float vy = exp(-pow((y + 0.54) / 0.28, 2.0)) * below_mouth;
+      total_slim += u_v_face * 0.080 * vy;
+    }
+    if (u_cheekbone > 0.001) {
+      float vy = exp(-pow((y + 0.04) / 0.24, 2.0));
+      total_slim += u_cheekbone * 0.105 * vy;
+    }
+    uv += right_dir * (total_slim * hx * R);
+    if (abs(u_forehead_adj) > 0.001) {
+      float fx = 1.0 - smoothstep(0.25, 0.95, abs(x));
+      float fy = exp(-pow((y - 0.76) / 0.30, 2.0)) * smoothstep(0.28, 0.55, y);
+      uv -= up_dir * (u_forehead_adj * 0.14 * R * fx * fy);
+    }
   }
   if (u_nose_slim > 0.001) {
-    vec2 left_ala = nt + vec2(-u_face_radius * 0.14, 0.0);
-    vec2 right_ala = nt + vec2(u_face_radius * 0.14, 0.0);
-    uv = pull_toward(uv, left_ala, nt, u_face_radius * 0.20, u_nose_slim * 0.18);
-    uv = pull_toward(uv, right_ala, nt, u_face_radius * 0.20, u_nose_slim * 0.18);
+    vec2 left_ala = nt - right_dir * (R * 0.14);
+    vec2 right_ala = nt + right_dir * (R * 0.14);
+    uv = pull_toward(uv, left_ala, nt, R * 0.24, u_nose_slim * 0.32);
+    uv = pull_toward(uv, right_ala, nt, R * 0.24, u_nose_slim * 0.32);
   }
   if (abs(u_chin_length) > 0.001) {
-    vec2 shift = vec2(0.0, -u_chin_length * u_face_radius * 0.10);
-    uv = pull_toward(uv, ch, ch + shift, u_face_radius * 0.35, 1.0);
+    uv = pull_toward(uv, ch, ch - up_dir * (u_chin_length * R * 0.14), R * 0.42, 1.0);
+  }
+  float mouth_w = max(length(mr - ml), R * 0.28);
+  if (abs(u_mouth_size) > 0.001) {
+    vec2 dm = uv - mc;
+    float m_rad = mouth_w * 0.95;
+    float dist = length(dm);
+    if (dist < m_rad && m_rad > 0.0001) {
+      float w = quintic_falloff(1.0 - dist / m_rad);
+      uv -= dm * (u_mouth_size * 0.24 * w);
+    }
+  }
+  if (u_smile > 0.001) {
+    float s_rad = mouth_w * 0.48;
+    vec2 lift = up_dir * (u_smile * R * 0.095);
+    uv = pull_toward(uv, ml, ml + lift, s_rad, 1.0);
+    uv = pull_toward(uv, mr, mr + lift, s_rad, 1.0);
   }
   vec2 out_uv = vec2(uv.x / asp, uv.y);
   frag_color = texture(u_tex, clamp(out_uv, vec2(0.0), vec2(1.0)));
@@ -1086,6 +1161,10 @@ Status GlesDevice::DrawFaceReshape(const FaceReshapeParams& params) {
   glUniform2fv(glGetUniformLocation(face_reshape_program_, "u_right_eye"), 1, params.right_eye);
   glUniform2fv(glGetUniformLocation(face_reshape_program_, "u_nose_tip"), 1, params.nose_tip);
   glUniform2fv(glGetUniformLocation(face_reshape_program_, "u_chin"), 1, params.chin);
+  glUniform2fv(glGetUniformLocation(face_reshape_program_, "u_forehead_pt"), 1, params.forehead_pt);
+  glUniform2fv(glGetUniformLocation(face_reshape_program_, "u_mouth_center"), 1, params.mouth_center);
+  glUniform2fv(glGetUniformLocation(face_reshape_program_, "u_mouth_l"), 1, params.mouth_l);
+  glUniform2fv(glGetUniformLocation(face_reshape_program_, "u_mouth_r"), 1, params.mouth_r);
   glUniform1f(glGetUniformLocation(face_reshape_program_, "u_face_radius"), params.face_radius);
   const float aspect =
       params.target.height > 0u
@@ -1093,9 +1172,14 @@ Status GlesDevice::DrawFaceReshape(const FaceReshapeParams& params) {
           : 1.0f;
   glUniform1f(glGetUniformLocation(face_reshape_program_, "u_aspect"), aspect);
   glUniform1f(glGetUniformLocation(face_reshape_program_, "u_face_slim"), params.face_slim);
+  glUniform1f(glGetUniformLocation(face_reshape_program_, "u_v_face"), params.v_face);
+  glUniform1f(glGetUniformLocation(face_reshape_program_, "u_cheekbone"), params.cheekbone);
   glUniform1f(glGetUniformLocation(face_reshape_program_, "u_eye_enlarge"), params.eye_enlarge);
   glUniform1f(glGetUniformLocation(face_reshape_program_, "u_nose_slim"), params.nose_slim);
   glUniform1f(glGetUniformLocation(face_reshape_program_, "u_chin_length"), params.chin_length);
+  glUniform1f(glGetUniformLocation(face_reshape_program_, "u_forehead_adj"), params.forehead);
+  glUniform1f(glGetUniformLocation(face_reshape_program_, "u_mouth_size"), params.mouth_size);
+  glUniform1f(glGetUniformLocation(face_reshape_program_, "u_smile"), params.smile);
 
   glBindVertexArray(quad_vao_);
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);

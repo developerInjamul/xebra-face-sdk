@@ -85,9 +85,14 @@ class MainActivity : AppCompatActivity() {
     private var wrinklesVal = 0.0f
 
     private var slimVal = 0.0f
+    private var vFaceVal = 0.0f
+    private var cheekboneVal = 0.0f
     private var eyeVal = 0.0f
     private var noseVal = 0.0f
     private var chinVal = 0.0f
+    private var foreheadVal = 0.0f
+    private var mouthSizeVal = 0.0f
+    private var smileVal = 0.0f
     private var makeupOpacity = 0.75f
     private var activeMakeupPreset = 0 // 0=None, 1=Rose, 2=Glam
     private var activeLookIdx = 0 // 0=Default, 1=Look1, 2=Look2, 3=Look3
@@ -213,7 +218,12 @@ class MainActivity : AppCompatActivity() {
                         brightEye = brightEyeVal,
                         teethWhiten = teethVal,
                         darkCircle = darkCircleVal,
-                        wrinkles = wrinklesVal
+                        wrinkles = wrinklesVal,
+                        vFace = vFaceVal,
+                        cheekbone = cheekboneVal,
+                        forehead = foreheadVal,
+                        mouthSize = mouthSizeVal,
+                        smile = smileVal
                     )
                 )
                 glView.queueEvent {
@@ -412,6 +422,25 @@ class MainActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("xebra_beauty_prefs_v2", MODE_PRIVATE)
         if (prefs.getBoolean("saved", false)) {
             smoothVal = prefs.getFloat("smooth", 0.55f)
+            acneVal = prefs.getFloat("acne", 0f)
+            whitenVal = prefs.getFloat("whiten", 0f)
+            rosyVal = prefs.getFloat("rosy", 0f)
+            clarityVal = prefs.getFloat("clarity", 0f)
+            sharpenVal = prefs.getFloat("sharpen", 0f)
+            face3dVal = prefs.getFloat("face3d", 0f)
+            brightEyeVal = prefs.getFloat("brightEye", 0f)
+            teethVal = prefs.getFloat("teeth", 0f)
+            darkCircleVal = prefs.getFloat("darkCircle", 0f)
+            wrinklesVal = prefs.getFloat("wrinkles", 0f)
+            slimVal = prefs.getFloat("slim", 0f)
+            vFaceVal = prefs.getFloat("vFace", 0f)
+            cheekboneVal = prefs.getFloat("cheekbone", 0f)
+            eyeVal = prefs.getFloat("eye", 0f)
+            noseVal = prefs.getFloat("nose", 0f)
+            chinVal = prefs.getFloat("chin", 0f)
+            foreheadVal = prefs.getFloat("forehead", 0f)
+            mouthSizeVal = prefs.getFloat("mouthSize", 0f)
+            smileVal = prefs.getFloat("smile", 0f)
         } else {
             applyLookPreset(0)
         }
@@ -430,10 +459,16 @@ class MainActivity : AppCompatActivity() {
             ParamTab(0, "Dark Circle", "Dark Circle", "◠", false, false, { darkCircleVal }, { darkCircleVal = it }),
             ParamTab(0, "Wrinkles", "Wrinkles", "≈", false, false, { wrinklesVal }, { wrinklesVal = it }),
 
+            ParamTab(1, "Recover", "Recover Reshape", "↺", false, true, { 0f }, {}),
             ParamTab(1, "Slim", "Face Slim", "◇", false, false, { slimVal }, { slimVal = it }),
+            ParamTab(1, "V-Face", "V-Face", "▽", false, false, { vFaceVal }, { vFaceVal = it }),
+            ParamTab(1, "Cheek", "Cheekbone", "◈", false, false, { cheekboneVal }, { cheekboneVal = it }),
             ParamTab(1, "Eyes", "Eye Enlarge", "◉", false, false, { eyeVal }, { eyeVal = it }),
             ParamTab(1, "Nose", "Nose Slim", "△", false, false, { noseVal }, { noseVal = it }),
-            ParamTab(1, "Chin", "Chin Length", "▽", true, false, { chinVal }, { chinVal = it }),
+            ParamTab(1, "Chin", "Chin Length", "◡", true, false, { chinVal }, { chinVal = it }),
+            ParamTab(1, "Forehead", "Forehead", "◠", true, false, { foreheadVal }, { foreheadVal = it }),
+            ParamTab(1, "Mouth", "Mouth Size", "○", true, false, { mouthSizeVal }, { mouthSizeVal = it }),
+            ParamTab(1, "Smile", "Smile", "☺", false, false, { smileVal }, { smileVal = it }),
 
             ParamTab(2, "Off", "Makeup Off", "✕", false, false, { 0f }, { loadMakeupPreset(0) }),
             ParamTab(2, "Rose", "Rose Makeup", "❀", false, false, { if (activeMakeupPreset == 1) makeupOpacity else 0f }, {
@@ -540,6 +575,15 @@ class MainActivity : AppCompatActivity() {
                 .putFloat("teeth", teethVal)
                 .putFloat("darkCircle", darkCircleVal)
                 .putFloat("wrinkles", wrinklesVal)
+                .putFloat("slim", slimVal)
+                .putFloat("vFace", vFaceVal)
+                .putFloat("cheekbone", cheekboneVal)
+                .putFloat("eye", eyeVal)
+                .putFloat("nose", noseVal)
+                .putFloat("chin", chinVal)
+                .putFloat("forehead", foreheadVal)
+                .putFloat("mouthSize", mouthSizeVal)
+                .putFloat("smile", smileVal)
                 .apply()
             Toast.makeText(this, "Beauty preset saved", Toast.LENGTH_SHORT).show()
         }
@@ -614,9 +658,14 @@ class MainActivity : AppCompatActivity() {
             col.addView(lbl)
             col.setOnClickListener {
                 if (tab.isReset) {
-                    smoothVal = 0f; acneVal = 0f; whitenVal = 0f; rosyVal = 0f
-                    clarityVal = 0f; sharpenVal = 0f; face3dVal = 0f
-                    brightEyeVal = 0f; teethVal = 0f; darkCircleVal = 0f; wrinklesVal = 0f
+                    if (tab.category == 0) {
+                        smoothVal = 0f; acneVal = 0f; whitenVal = 0f; rosyVal = 0f
+                        clarityVal = 0f; sharpenVal = 0f; face3dVal = 0f
+                        brightEyeVal = 0f; teethVal = 0f; darkCircleVal = 0f; wrinklesVal = 0f
+                    } else if (tab.category == 1) {
+                        slimVal = 0f; vFaceVal = 0f; cheekboneVal = 0f; eyeVal = 0f
+                        noseVal = 0f; chinVal = 0f; foreheadVal = 0f; mouthSizeVal = 0f; smileVal = 0f
+                    }
                 } else {
                     selectedTab = tab
                     if (tab.category == 2) {

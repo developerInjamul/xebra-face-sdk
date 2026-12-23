@@ -15,11 +15,20 @@ struct ReshapeUniforms {
   Vec2f right_eye{0.6f, 0.42f};
   Vec2f nose_tip{0.5f, 0.54f};
   Vec2f chin{0.5f, 0.80f};
+  Vec2f forehead_pt{0.5f, 0.22f};
+  Vec2f mouth_center{0.5f, 0.65f};
+  Vec2f mouth_l{0.42f, 0.65f};
+  Vec2f mouth_r{0.58f, 0.65f};
   float face_radius = 0.25f;
   float face_slim = 0.0f;
   float eye_enlarge = 0.0f;
   float nose_slim = 0.0f;
   float chin_length = 0.0f;
+  float v_face = 0.0f;
+  float cheekbone = 0.0f;
+  float forehead = 0.0f;
+  float mouth_size = 0.0f;
+  float smile = 0.0f;
 };
 
 struct BeautyFramePlan {

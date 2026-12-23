@@ -80,7 +80,12 @@ class FaceArEngine(
                 config.brightEye,
                 config.teethWhiten,
                 config.darkCircle,
-                config.wrinkles
+                config.wrinkles,
+                config.vFace,
+                config.cheekbone,
+                config.forehead,
+                config.mouthSize,
+                config.smile
             )
         }
     }
@@ -248,7 +253,12 @@ class FaceArEngine(
         brightEye: Float,
         teethWhiten: Float,
         darkCircle: Float,
-        wrinkles: Float
+        wrinkles: Float,
+        vFace: Float,
+        cheekbone: Float,
+        forehead: Float,
+        mouthSize: Float,
+        smile: Float
     ): Int
     private external fun nativeProcessCpuBuffer(
         handle: Long,

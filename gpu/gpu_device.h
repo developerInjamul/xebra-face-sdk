@@ -116,11 +116,20 @@ struct FaceReshapeParams {
   float right_eye[2] = {0.6f, 0.42f};
   float nose_tip[2] = {0.5f, 0.54f};
   float chin[2] = {0.5f, 0.80f};
+  float forehead_pt[2] = {0.5f, 0.22f};
+  float mouth_center[2] = {0.5f, 0.65f};
+  float mouth_l[2] = {0.42f, 0.65f};
+  float mouth_r[2] = {0.58f, 0.65f};
   float face_radius = 0.25f;
   float face_slim = 0.0f;
   float eye_enlarge = 0.0f;
   float nose_slim = 0.0f;
   float chin_length = 0.0f;
+  float v_face = 0.0f;
+  float cheekbone = 0.0f;
+  float forehead = 0.0f;
+  float mouth_size = 0.0f;
+  float smile = 0.0f;
   // Optional 468-pt landmark-warped grid (stride 4 floats: pos_x, pos_y, u, v).
   const float* mesh_vertices = nullptr;
   uint32_t mesh_vertex_count = 0u;

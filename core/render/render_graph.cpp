@@ -131,29 +131,24 @@ Result<gpu::TextureHandle> RenderGraph::Execute(
     reshape.nose_tip[1] = beauty_plan->reshape.nose_tip.y;
     reshape.chin[0] = beauty_plan->reshape.chin.x;
     reshape.chin[1] = beauty_plan->reshape.chin.y;
+    reshape.forehead_pt[0] = beauty_plan->reshape.forehead_pt.x;
+    reshape.forehead_pt[1] = beauty_plan->reshape.forehead_pt.y;
+    reshape.mouth_center[0] = beauty_plan->reshape.mouth_center.x;
+    reshape.mouth_center[1] = beauty_plan->reshape.mouth_center.y;
+    reshape.mouth_l[0] = beauty_plan->reshape.mouth_l.x;
+    reshape.mouth_l[1] = beauty_plan->reshape.mouth_l.y;
+    reshape.mouth_r[0] = beauty_plan->reshape.mouth_r.x;
+    reshape.mouth_r[1] = beauty_plan->reshape.mouth_r.y;
     reshape.face_radius = beauty_plan->reshape.face_radius;
     reshape.face_slim = beauty_plan->reshape.face_slim;
     reshape.eye_enlarge = beauty_plan->reshape.eye_enlarge;
     reshape.nose_slim = beauty_plan->reshape.nose_slim;
     reshape.chin_length = beauty_plan->reshape.chin_length;
-
-    ReshapeMeshData reshape_mesh;
-    if (tracking != nullptr && !tracking->faces.empty() &&
-        tracking->faces[0].landmarks.size() >= 468u) {
-      const float aspect =
-          target_desc.height > 0u
-              ? (static_cast<float>(target_desc.width) / static_cast<float>(target_desc.height))
-              : 1.0f;
-      reshape_mesh = FaceMeshBuilder::BuildReshapeGrid(
-          tracking->faces[0], reshape.face_slim, reshape.eye_enlarge,
-          reshape.nose_slim, reshape.chin_length, aspect);
-      if (!reshape_mesh.vertices.empty() && !reshape_mesh.indices.empty()) {
-        reshape.mesh_vertices = reinterpret_cast<const float*>(reshape_mesh.vertices.data());
-        reshape.mesh_vertex_count = static_cast<uint32_t>(reshape_mesh.vertices.size());
-        reshape.mesh_indices = reshape_mesh.indices.data();
-        reshape.mesh_index_count = static_cast<uint32_t>(reshape_mesh.indices.size());
-      }
-    }
+    reshape.v_face = beauty_plan->reshape.v_face;
+    reshape.cheekbone = beauty_plan->reshape.cheekbone;
+    reshape.forehead = beauty_plan->reshape.forehead;
+    reshape.mouth_size = beauty_plan->reshape.mouth_size;
+    reshape.smile = beauty_plan->reshape.smile;
 
     Status st = device.DrawFaceReshape(reshape);
     device.ReleasePooledTexture(current_tex);

@@ -41,7 +41,12 @@ class FaceMeshBuilder {
                                           float chin_length,
                                           float aspect,
                                           uint32_t grid_cols = 48u,
-                                          uint32_t grid_rows = 64u);
+                                          uint32_t grid_rows = 64u,
+                                          float v_face = 0.0f,
+                                          float cheekbone = 0.0f,
+                                          float forehead = 0.0f,
+                                          float mouth_size = 0.0f,
+                                          float smile = 0.0f);
 };
 
 }  // namespace render

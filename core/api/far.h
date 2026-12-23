@@ -173,6 +173,11 @@ typedef struct far_beauty_params {
   float teeth_whiten; /* [0.0, 1.0] */
   float dark_circle;  /* [0.0, 1.0] */
   float wrinkles;     /* [0.0, 1.0] */
+  float v_face;       /* [0.0, 1.0] */
+  float cheekbone;    /* [0.0, 1.0] */
+  float forehead;     /* [-1.0, 1.0] */
+  float mouth_size;   /* [-1.0, 1.0] */
+  float smile;        /* [0.0, 1.0] */
 } far_beauty_params_t;
 
 /**
