@@ -266,31 +266,28 @@ void main() {
   float shadow_fill = (1.0 - smoothstep(0.10, 0.50, luma)) * smoothstep(0.04, 0.14, luma);
   out_rgb += out_rgb * (0.08 * fine_amt * face_oval * feature_protect * shadow_fill);
 
-  // Shadow-locked, uniform skin-chroma Whiten (NO elliptical spotlight ring on forehead/temples, lips protected)
-  float shadow_lock = smoothstep(0.06, 0.24, luma);
-  float lip_protect = 1.0;
+  // Gentle FaceUnity-style Whiten: subtle, gradual luminance lift even at 100%, smooth global-to-face transition
+  float shadow_lock = smoothstep(0.05, 0.26, luma);
+  float lip_keep = 1.0;
   if (u_eye_radius > 0.0001) {
     vec2 img_uv = vec2(v_uv.x, 1.0 - v_uv.y);
-    lip_protect = smoothstep(0.75, 1.25, ellipse_dist(img_uv, u_mouth_center, u_mouth_radii));
+    lip_keep = mix(0.65, 1.0, smoothstep(0.70, 1.35, ellipse_dist(img_uv, u_mouth_center, u_mouth_radii)));
   }
-  // Uniform wide skin region: covers forehead, temples, cheeks, jawline & neck seamlessly without a mask edge
-  float skin_chroma = smoothstep(-0.015, 0.065, out_rgb.r - out_rgb.b);
-  float whiten_mask = mix(0.55, 1.0, max(face_oval, wide_region)) * mix(0.45, 1.0, skin_chroma) * shadow_lock * lip_protect;
-
-  // Crisp, natural FaceUnity-style porcelain curve (brightens midtones without milky washout)
+  // Smooth global portrait base (0.50) + lit face/skin boost (1.0) -> zero visible mask edge
+  float whiten_mask = mix(0.50, 1.0, wide_region) * shadow_lock * lip_keep;
   float whiten_amt = u_whiten_strength * whiten_mask;
-  vec3 gamma_lift = pow(max(out_rgb, vec3(0.001)), vec3(1.0 - 0.24 * whiten_amt));
-  vec3 screen_lift = 1.0 - (1.0 - gamma_lift) * (1.0 - vec3(0.10, 0.09, 0.085) * whiten_amt);
-  vec3 final_rgb = mix(out_rgb, screen_lift, clamp(whiten_amt, 0.0, 1.0));
+  // Subtle single-curve porcelain lift (100% stays natural & crisp, never pure white or milky)
+  vec3 soft_bright = pow(max(out_rgb, vec3(0.001)), vec3(1.0 - 0.14 * whiten_amt));
+  vec3 final_rgb = mix(out_rgb, soft_bright, 0.85 * whiten_amt);
 
-  // Rosy: Healthy peach-rose vitality across face + soft natural flush on cheekbones (lips protected)
+  // Gentle Rosy: subtle healthy warm-peach glow even at 100%
   if (u_rosy_strength > 0.001) {
-    float cheek_l = 1.0 - smoothstep(0.20, 1.0, ellipse_dist(vec2(v_uv.x, 1.0 - v_uv.y), u_left_cheek, vec2(u_eye_radius * 1.35, u_eye_radius * 0.95)));
-    float cheek_r = 1.0 - smoothstep(0.20, 1.0, ellipse_dist(vec2(v_uv.x, 1.0 - v_uv.y), u_right_cheek, vec2(u_eye_radius * 1.35, u_eye_radius * 0.95)));
+    float cheek_l = 1.0 - smoothstep(0.20, 1.0, ellipse_dist(vec2(v_uv.x, 1.0 - v_uv.y), u_left_cheek, vec2(u_eye_radius * 1.40, u_eye_radius * 1.00)));
+    float cheek_r = 1.0 - smoothstep(0.20, 1.0, ellipse_dist(vec2(v_uv.x, 1.0 - v_uv.y), u_right_cheek, vec2(u_eye_radius * 1.40, u_eye_radius * 1.00)));
     float cheek_glow = max(cheek_l, cheek_r) * feature_protect;
-    float rosy_w = u_rosy_strength * shadow_lock * lip_protect * max(face_oval, wide_region * skin_chroma) * (0.40 + 0.60 * cheek_glow);
-    vec3 rosy_target = final_rgb * vec3(1.05, 0.93, 0.95) + vec3(0.10, 0.015, 0.04);
-    final_rgb = mix(final_rgb, clamp(rosy_target, 0.0, 1.0), clamp(rosy_w * 0.60, 0.0, 1.0));
+    float rosy_w = u_rosy_strength * shadow_lock * lip_keep * mix(0.35, 1.0, wide_region) * (0.35 + 0.65 * cheek_glow);
+    vec3 rosy_target = final_rgb * vec3(1.03, 0.96, 0.97) + vec3(0.055, 0.010, 0.025);
+    final_rgb = mix(final_rgb, clamp(rosy_target, 0.0, 1.0), clamp(rosy_w * 0.45, 0.0, 1.0));
   }
 
   // 3D Face Stereoscopic highlight
