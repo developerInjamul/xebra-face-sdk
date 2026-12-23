@@ -403,9 +403,9 @@ class MainActivity : AppCompatActivity() {
             brightEyeVal = 0f; teethVal = 0f; darkCircleVal = 0f; wrinklesVal = 0f
             when (idx) {
                 0 -> { smoothVal = 0.55f; acneVal = 0f; whitenVal = 0f; rosyVal = 0f }
-                1 -> { smoothVal = 0.60f; acneVal = 0.35f; whitenVal = 0.45f; rosyVal = 0.35f }
-                2 -> { smoothVal = 0.75f; acneVal = 0.50f; whitenVal = 0.65f; rosyVal = 0.45f }
-                3 -> { smoothVal = 0.85f; acneVal = 0.60f; whitenVal = 0.75f; rosyVal = 0.55f }
+                1 -> { smoothVal = 0.60f; acneVal = 0.35f; whitenVal = 0.35f; rosyVal = 0.30f }
+                2 -> { smoothVal = 0.72f; acneVal = 0.50f; whitenVal = 0.50f; rosyVal = 0.40f }
+                3 -> { smoothVal = 0.85f; acneVal = 0.60f; whitenVal = 0.65f; rosyVal = 0.50f }
             }
         }
 

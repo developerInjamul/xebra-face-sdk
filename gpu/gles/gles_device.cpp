@@ -266,27 +266,31 @@ void main() {
   float shadow_fill = (1.0 - smoothstep(0.10, 0.50, luma)) * smoothstep(0.04, 0.14, luma);
   out_rgb += out_rgb * (0.08 * fine_amt * face_oval * feature_protect * shadow_fill);
 
-  // Shadow-locked, skin-chroma-aware Whiten + Rosy + 3D Face Lighting
-  float shadow_lock = smoothstep(0.08, 0.28, luma);
-  // True skin chroma check (warm R > B and R >= G*0.95) so background walls/clothes stay untouched
-  float skin_chroma = smoothstep(-0.01, 0.07, out_rgb.r - out_rgb.b) *
-                      smoothstep(-0.03, 0.04, out_rgb.r - out_rgb.g * 0.96);
-  float skin_region = clamp(max(face_oval * mix(0.65, 1.0, skin_chroma), wide_region * skin_chroma), 0.0, 1.0);
+  // Shadow-locked, uniform skin-chroma Whiten (NO elliptical spotlight ring on forehead/temples, lips protected)
+  float shadow_lock = smoothstep(0.06, 0.24, luma);
+  float lip_protect = 1.0;
+  if (u_eye_radius > 0.0001) {
+    vec2 img_uv = vec2(v_uv.x, 1.0 - v_uv.y);
+    lip_protect = smoothstep(0.75, 1.25, ellipse_dist(img_uv, u_mouth_center, u_mouth_radii));
+  }
+  // Uniform wide skin region: covers forehead, temples, cheeks, jawline & neck seamlessly without a mask edge
+  float skin_chroma = smoothstep(-0.015, 0.065, out_rgb.r - out_rgb.b);
+  float whiten_mask = mix(0.55, 1.0, max(face_oval, wide_region)) * mix(0.45, 1.0, skin_chroma) * shadow_lock * lip_protect;
 
-  // Whiten: Midtone-preserving porcelain lift (brightens skin cleanly without greying hair/beard)
-  float whiten_amt = u_whiten_strength * shadow_lock * skin_region;
-  vec3 gamma_lift = pow(max(out_rgb, vec3(0.001)), vec3(1.0 - 0.34 * whiten_amt));
-  vec3 screen_lift = 1.0 - (1.0 - gamma_lift) * (1.0 - vec3(0.24, 0.23, 0.22) * whiten_amt);
-  vec3 final_rgb = mix(out_rgb, screen_lift, clamp(whiten_amt * 1.15, 0.0, 1.0));
+  // Crisp, natural FaceUnity-style porcelain curve (brightens midtones without milky washout)
+  float whiten_amt = u_whiten_strength * whiten_mask;
+  vec3 gamma_lift = pow(max(out_rgb, vec3(0.001)), vec3(1.0 - 0.24 * whiten_amt));
+  vec3 screen_lift = 1.0 - (1.0 - gamma_lift) * (1.0 - vec3(0.10, 0.09, 0.085) * whiten_amt);
+  vec3 final_rgb = mix(out_rgb, screen_lift, clamp(whiten_amt, 0.0, 1.0));
 
-  // Rosy: Healthy peach-rose vitality across face + soft natural flush on cheekbones
+  // Rosy: Healthy peach-rose vitality across face + soft natural flush on cheekbones (lips protected)
   if (u_rosy_strength > 0.001) {
     float cheek_l = 1.0 - smoothstep(0.20, 1.0, ellipse_dist(vec2(v_uv.x, 1.0 - v_uv.y), u_left_cheek, vec2(u_eye_radius * 1.35, u_eye_radius * 0.95)));
     float cheek_r = 1.0 - smoothstep(0.20, 1.0, ellipse_dist(vec2(v_uv.x, 1.0 - v_uv.y), u_right_cheek, vec2(u_eye_radius * 1.35, u_eye_radius * 0.95)));
     float cheek_glow = max(cheek_l, cheek_r) * feature_protect;
-    float rosy_w = u_rosy_strength * shadow_lock * skin_region * (0.45 + 0.55 * cheek_glow);
-    vec3 rosy_target = final_rgb * vec3(1.06, 0.92, 0.95) + vec3(0.14, 0.02, 0.05);
-    final_rgb = mix(final_rgb, clamp(rosy_target, 0.0, 1.0), clamp(rosy_w * 0.65, 0.0, 1.0));
+    float rosy_w = u_rosy_strength * shadow_lock * lip_protect * max(face_oval, wide_region * skin_chroma) * (0.40 + 0.60 * cheek_glow);
+    vec3 rosy_target = final_rgb * vec3(1.05, 0.93, 0.95) + vec3(0.10, 0.015, 0.04);
+    final_rgb = mix(final_rgb, clamp(rosy_target, 0.0, 1.0), clamp(rosy_w * 0.60, 0.0, 1.0));
   }
 
   // 3D Face Stereoscopic highlight
