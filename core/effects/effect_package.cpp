@@ -256,6 +256,26 @@ Result<EffectPackage> EffectPackage::ParseFromString(const std::string& json_tex
                   node.scale = static_cast<float>(sc);
                 } else if (nk == "depth_occlusion") {
                   if (!p.ParseBool(node.depth_occlusion)) return Status::EffectError("Invalid depth_occlusion");
+                } else if (nk == "color") {
+                  std::string hex;
+                  if (!p.ParseString(hex)) return Status::EffectError("Invalid color");
+                  if (hex.size() == 7u && hex[0] == '#') {
+                    auto hex_byte = [&](size_t off) -> float {
+                      unsigned int v = 0;
+                      for (size_t i = 0; i < 2; ++i) {
+                        char c = hex[off + i];
+                        v <<= 4;
+                        if (c >= '0' && c <= '9') v |= static_cast<unsigned int>(c - '0');
+                        else if (c >= 'a' && c <= 'f') v |= static_cast<unsigned int>(10 + c - 'a');
+                        else if (c >= 'A' && c <= 'F') v |= static_cast<unsigned int>(10 + c - 'A');
+                      }
+                      return static_cast<float>(v) / 255.0f;
+                    };
+                    node.color_rgba[0] = hex_byte(1);
+                    node.color_rgba[1] = hex_byte(3);
+                    node.color_rgba[2] = hex_byte(5);
+                    node.color_rgba[3] = 1.0f;
+                  }
                 } else if (nk == "enabled") {
                   if (!p.ParseBool(node.initially_enabled)) return Status::EffectError("Invalid enabled flag");
                 } else {

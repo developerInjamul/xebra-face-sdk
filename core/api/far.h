@@ -158,12 +158,21 @@ typedef struct far_texture {
  */
 typedef struct far_beauty_params {
   uint32_t struct_size;
-  float skin_smooth;  /* [0.0, 1.0] */
+  float skin_smooth;  /* [0.0, 1.0] Fine skin smooth */
   float face_slim;    /* [0.0, 1.0] */
   float eye_enlarge;  /* [0.0, 1.0] */
   float nose_slim;    /* [0.0, 1.0] */
   float chin_length;  /* [-1.0, 1.0] */
   float whiten;       /* [0.0, 1.0] */
+  float rosy;         /* [0.0, 1.0] */
+  float acne;         /* [0.0, 1.0] */
+  float clarity;      /* [0.0, 1.0] */
+  float sharpen;      /* [0.0, 1.0] */
+  float face_3d;      /* [0.0, 1.0] 3D facial lighting & contour */
+  float bright_eye;   /* [0.0, 1.0] */
+  float teeth_whiten; /* [0.0, 1.0] */
+  float dark_circle;  /* [0.0, 1.0] */
+  float wrinkles;     /* [0.0, 1.0] */
 } far_beauty_params_t;
 
 /**

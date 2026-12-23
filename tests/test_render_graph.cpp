@@ -1,5 +1,7 @@
 #include "core/render/render_graph.h"
+#include "core/render/face_mesh.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -76,7 +78,9 @@ class MockGpuDevice final : public far::gpu::GpuDevice {
     return far::Status::Ok();
   }
 
-  far::Status DrawFaceReshape(const far::gpu::FaceReshapeParams&) override {
+  far::Status DrawFaceReshape(const far::gpu::FaceReshapeParams& params) override {
+    last_reshape_mesh_verts = params.mesh_vertex_count;
+    last_reshape_mesh_indices = params.mesh_index_count;
     ++face_reshape_calls;
     return far::Status::Ok();
   }
@@ -86,7 +90,9 @@ class MockGpuDevice final : public far::gpu::GpuDevice {
     return far::Status::Ok();
   }
 
-  far::Status DrawMakeup(const far::gpu::MakeupParams&) override {
+  far::Status DrawMakeup(const far::gpu::MakeupParams& params) override {
+    last_makeup_mesh_verts = params.mesh_vertex_count;
+    last_makeup_mesh_indices = params.mesh_index_count;
     ++makeup_calls;
     return far::Status::Ok();
   }
@@ -109,6 +115,10 @@ class MockGpuDevice final : public far::gpu::GpuDevice {
   int makeup_calls = 0;
   int accessory3d_calls = 0;
   int active_textures = 0;
+  uint32_t last_reshape_mesh_verts = 0u;
+  uint32_t last_reshape_mesh_indices = 0u;
+  uint32_t last_makeup_mesh_verts = 0u;
+  uint32_t last_makeup_mesh_indices = 0u;
   uint64_t next_id = 100u;
   far::gpu::IngestParams last_ingest{};
   far::gpu::TextureHandle last_passthrough_src{};
@@ -191,10 +201,69 @@ void test_render_graph_with_beauty_and_effects() {
   FAR_CHECK(mock.active_textures == 0);
 }
 
+void test_face_mesh_reshape_and_lip_ring() {
+  far::tracking::TrackingResult tr;
+  far::tracking::FaceTrackOutput face;
+  face.is_tracked = true;
+  face.confidence = 0.95f;
+  face.bbox = {0.25f, 0.20f, 0.50f, 0.55f};
+  face.landmarks.resize(468u);
+  for (size_t i = 0; i < 468u; ++i) {
+    face.landmarks[i] = {0.5f, 0.5f, 0.0f};
+  }
+  face.landmarks[10] = {0.5f, 0.22f, 0.0f};   // forehead
+  face.landmarks[152] = {0.5f, 0.75f, 0.0f};  // chin
+  face.landmarks[1] = {0.5f, 0.52f, 0.0f};    // nose tip
+  face.landmarks[33] = {0.36f, 0.42f, 0.0f};
+  face.landmarks[133] = {0.43f, 0.42f, 0.0f};
+  face.landmarks[362] = {0.57f, 0.42f, 0.0f};
+  face.landmarks[263] = {0.64f, 0.42f, 0.0f};
+  face.landmarks[234] = {0.28f, 0.48f, 0.0f};
+  face.landmarks[454] = {0.72f, 0.48f, 0.0f};
+  tr.faces.push_back(face);
+
+  auto grid = far::render::FaceMeshBuilder::BuildReshapeGrid(
+      face, 0.8f, 0.5f, 0.4f, 0.2f, 9.0f / 16.0f, 16u, 16u);
+  FAR_CHECK(grid.vertices.size() == 17u * 17u);
+  FAR_CHECK(grid.indices.size() == 16u * 16u * 6u);
+  // Corner border vertices stay pinned (no edge tearing)
+  FAR_CHECK(std::fabs(grid.vertices[0].pos_xy[0] + 1.0f) < 1e-5f);
+  FAR_CHECK(std::fabs(grid.vertices[0].pos_xy[1] + 1.0f) < 1e-5f);
+  FAR_CHECK(far::render::FaceMeshBuilder::LipIndices().size() == 120u);
+
+  MockGpuDevice mock;
+  far::render::RenderGraph graph;
+  far_frame_t frame = far_frame_default();
+  frame.width = 720u;
+  frame.height = 1280u;
+  frame.format = FAR_PIXEL_FORMAT_RGBA8888;
+  frame.texture_id = 5u;
+
+  far::beauty::BeautyFramePlan beauty;
+  beauty.run_reshape = true;
+  beauty.reshape.face_slim = 0.7f;
+
+  far::effects::EffectRenderPlan eff;
+  far::effects::ActiveEffectNode mk;
+  mk.id = "m1";
+  mk.type = far::effects::EffectNodeType::Makeup;
+  eff.active_nodes = {mk};
+  std::vector<far::effects::EffectRenderPlan> plans = {eff};
+
+  auto res = graph.Execute(mock, frame, &beauty, &plans, &tr);
+  FAR_CHECK(res.ok());
+  FAR_CHECK(mock.last_reshape_mesh_verts == 49u * 65u);
+  FAR_CHECK(mock.last_reshape_mesh_indices == 48u * 64u * 6u);
+  FAR_CHECK(mock.last_makeup_mesh_verts == 60u);
+  FAR_CHECK(mock.last_makeup_mesh_indices == 240u);
+  graph.ReleaseGpu(mock);
+}
+
 }  // namespace
 
 int main() {
   test_render_graph_rotation_and_pooling();
   test_render_graph_with_beauty_and_effects();
+  test_face_mesh_reshape_and_lip_ring();
   return 0;
 }

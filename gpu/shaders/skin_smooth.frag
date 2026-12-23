@@ -60,16 +60,21 @@ void main() {
 
   // Tool 2: Creamy frequency separation (suppresses forehead lines & pores at high smooth)
   vec3 high_pass = clamp(orig.rgb - surface_blur, vec3(-0.010), vec3(0.010));
-  vec3 velvet_skin = surface_blur + high_pass * mix(0.20, 0.02, u_smooth_strength);
+  vec3 velvet_skin = surface_blur + high_pass * mix(0.22, 0.03, u_smooth_strength);
 
   float smooth_amt = u_smooth_strength * face_oval * feature_protect;
   vec3 out_rgb = mix(orig.rgb, velvet_skin, smooth_amt);
 
-  // Tool 3: Eye-only micro-clarity & sparkle (crisp iris/eyelashes against creamy skin)
-  out_rgb += clamp(orig.rgb - surface_blur, vec3(-0.09), vec3(0.09)) * (0.38 * eye_sparkle * max(u_smooth_strength, u_whiten_strength));
+  // Tool 3: Positive-only micro-clarity on eyes/brows (never darkens shadows)
+  vec3 eye_detail = max(orig.rgb - surface_blur, vec3(0.0));
+  out_rgb += clamp(eye_detail, vec3(0.0), vec3(0.08)) * (0.28 * eye_sparkle * max(u_smooth_strength, u_whiten_strength));
+
+  // Soft studio fill-light in face shadows so smoothing never creates dark patches
+  float luma = dot(out_rgb, vec3(0.299, 0.587, 0.114));
+  float shadow_fill = (1.0 - smoothstep(0.10, 0.50, luma)) * smoothstep(0.04, 0.14, luma);
+  out_rgb += out_rgb * (0.08 * u_smooth_strength * face_oval * feature_protect * shadow_fill);
 
   // Tool 4: Shadow-locked, skin-chroma-aware Whiten (never turns black beard/hair/shadows grey!)
-  float luma = dot(out_rgb, vec3(0.299, 0.587, 0.114));
   float shadow_lock = smoothstep(0.12, 0.42, luma);
   float skin_warmth = smoothstep(-0.02, 0.08, out_rgb.r - out_rgb.b);
   float region_weight = mix(0.35, 1.0, wide_region) * mix(0.55, 1.0, skin_warmth);
@@ -79,16 +84,9 @@ void main() {
   vec3 lifted = 1.0 - (1.0 - out_rgb) * (1.0 - vec3(0.26, 0.23, 0.20) * whiten_amt);
   vec3 final_rgb = mix(out_rgb, lifted, clamp(whiten_amt * 1.1, 0.0, 1.0));
 
-  // Tool 5: FaceUnity De-Haze Black Anchor + Rich Skin Vibrance
   float beauty_on = clamp(max(u_smooth_strength, u_whiten_strength), 0.0, 1.0);
-  // Subtle black-point anchor removes indoor camera grey haze so hair/beard/brows stay deep black
-  float haze_cut = 0.025 * beauty_on;
-  final_rgb = clamp((final_rgb - haze_cut) / (1.0 - haze_cut), 0.0, 1.0);
-  // Gentle S-curve contrast + warm midtone vibrance
-  vec3 s_curve = final_rgb * final_rgb * (3.0 - 2.0 * final_rgb);
-  final_rgb = mix(final_rgb, s_curve, 0.12 * beauty_on);
   float final_luma = dot(final_rgb, vec3(0.299, 0.587, 0.114));
-  final_rgb = mix(vec3(final_luma), final_rgb, 1.0 + 0.14 * beauty_on * shadow_lock);
+  final_rgb = mix(vec3(final_luma), final_rgb, 1.0 + 0.08 * beauty_on * shadow_lock);
 
   frag_color = vec4(clamp(final_rgb, 0.0, 1.0), orig.a);
 }

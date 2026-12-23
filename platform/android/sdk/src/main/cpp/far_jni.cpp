@@ -186,6 +186,44 @@ Java_com_xebra_facear_FaceArEngine_nativeSetBeauty(JNIEnv* /*env*/,
   return static_cast<jint>(far_set_beauty(FromHandle(handle), &params));
 }
 
+JNIEXPORT jint JNICALL
+Java_com_xebra_facear_FaceArEngine_nativeSetBeautyFull(JNIEnv* /*env*/,
+                                                       jobject /*thiz*/,
+                                                       jlong handle,
+                                                       jfloat skin_smooth,
+                                                       jfloat face_slim,
+                                                       jfloat eye_enlarge,
+                                                       jfloat nose_slim,
+                                                       jfloat chin_length,
+                                                       jfloat whiten,
+                                                       jfloat rosy,
+                                                       jfloat acne,
+                                                       jfloat clarity,
+                                                       jfloat sharpen,
+                                                       jfloat face_3d,
+                                                       jfloat bright_eye,
+                                                       jfloat teeth_whiten,
+                                                       jfloat dark_circle,
+                                                       jfloat wrinkles) {
+  far_beauty_params_t params = far_beauty_params_default();
+  params.skin_smooth = skin_smooth;
+  params.face_slim = face_slim;
+  params.eye_enlarge = eye_enlarge;
+  params.nose_slim = nose_slim;
+  params.chin_length = chin_length;
+  params.whiten = whiten;
+  params.rosy = rosy;
+  params.acne = acne;
+  params.clarity = clarity;
+  params.sharpen = sharpen;
+  params.face_3d = face_3d;
+  params.bright_eye = bright_eye;
+  params.teeth_whiten = teeth_whiten;
+  params.dark_circle = dark_circle;
+  params.wrinkles = wrinkles;
+  return static_cast<jint>(far_set_beauty(FromHandle(handle), &params));
+}
+
 JNIEXPORT void JNICALL
 Java_com_xebra_facear_FaceArEngine_nativeUpdateFace(JNIEnv* /*env*/,
                                                     jobject /*thiz*/,

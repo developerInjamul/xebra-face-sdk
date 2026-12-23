@@ -18,11 +18,11 @@
 
 ## Current Focus & Next Actions
 
-- **Active Step:** All **12 Steps** (`01`–`12`) Code, Tools, Tests & Docs Complete!
+- **Active Phase:** **Android-First FaceUnity-Grade Beauty, Reshape, Makeup & UI** (see [FACEUNITY-QUALITY-PLAN.md](FACEUNITY-QUALITY-PLAN.md); 2D/3D Stickers deferred until these pass quality sign-off).
 - **Next 3 Concrete Actions:**
-  1. `[ ]` **Filter & Visual Polish:** Bundle real 2D PNG / 3D `.glb` assets + MediaPipe `.tflite` models for production visual quality.
-  2. `[ ]` **Hardware & Gate Sign-Off:** Run 5-device Android + iPhone benchmarks, thermal soak, and Gates 1–5 reviews.
-  3. `[ ]` **Production Ops:** Deploy `backend/platform-api` (PostgreSQL/Redis) + train Step 12 proprietary models on labeled data.
+  1. `[ ]` **Step A1 (Android UI & Controls):** Complete `MainActivity.kt` with tabbed `Beauty` / `Reshape` / `Makeup` dock (all 6 `BeautyConfig` sliders including `Nose Slim` & `Chin Length`), Before/After compare, and Front/Back camera switch.
+  2. `[ ]` **Step A2–A3 (Dense Mesh & UV Makeup):** Wire full 468-pt `FaceMeshBuilder` into `RenderGraph` / `GlesDevice` for mesh-based reshape and UV-mapped PNG makeup + `Rosy` / `Sharpen` / `LUT` beauty passes.
+  3. `[ ]` **Step A4 (LiteRT + Skin Segmentation + Device Lab):** Integrate LiteRT `.tflite` models (478-pt Iris + Skin Segmentation) and run 5-device Android benchmarks (Gates 1–2).
 
 ---
 

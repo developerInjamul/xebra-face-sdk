@@ -10,6 +10,7 @@ uniform float u_eye_radius;
 uniform vec4 u_color_rgba;
 uniform float u_opacity;
 uniform int u_mode;
+uniform int u_skip_lip;
 
 in vec2 v_uv;
 out vec4 frag_color;
@@ -74,7 +75,9 @@ void main() {
   out_rgb = mix(out_rgb, vec3(0.95, 0.42, 0.48), blush_mask * u_opacity);
 
   vec3 lip_color = mix(out_rgb, out_rgb * u_color_rgba.rgb * 1.25 + u_color_rgba.rgb * 0.35, 0.75) + vec3(gloss);
-  out_rgb = mix(out_rgb, lip_color, lip_mask * u_opacity * 0.74);
+  if (u_skip_lip == 0) {
+    out_rgb = mix(out_rgb, lip_color, lip_mask * u_opacity * 0.74);
+  }
 
   frag_color = vec4(clamp(out_rgb, 0.0, 1.0), bg.a);
 }

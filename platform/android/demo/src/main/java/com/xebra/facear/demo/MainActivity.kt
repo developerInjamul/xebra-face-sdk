@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.util.Log
 import android.util.Size
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.View
@@ -22,6 +23,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
@@ -35,6 +37,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.facemesh.FaceMeshDetection
 import com.google.mlkit.vision.facemesh.FaceMeshDetectorOptions
 import kotlin.math.atan2
+import com.xebra.facear.BeautyConfig
 import com.xebra.facear.EffectHandle
 import com.xebra.facear.FaceArEngine
 import java.io.File
@@ -70,9 +73,27 @@ class MainActivity : AppCompatActivity() {
     private var fpsWindowStartNs = 0L
 
     private var smoothVal = 0.0f
+    private var whitenVal = 0.0f
+    private var rosyVal = 0.0f
+    private var acneVal = 0.0f
+    private var clarityVal = 0.0f
+    private var sharpenVal = 0.0f
+    private var face3dVal = 0.0f
+    private var brightEyeVal = 0.0f
+    private var teethVal = 0.0f
+    private var darkCircleVal = 0.0f
+    private var wrinklesVal = 0.0f
+
     private var slimVal = 0.0f
     private var eyeVal = 0.0f
-    private var whitenVal = 0.0f
+    private var noseVal = 0.0f
+    private var chinVal = 0.0f
+    private var makeupOpacity = 0.75f
+    private var activeMakeupPreset = 0 // 0=None, 1=Rose, 2=Glam
+    private var activeLookIdx = 0 // 0=Default, 1=Look1, 2=Look2, 3=Look3
+    private var masterBeautyOn = true
+    private var isFrontCamera = true
+    @Volatile private var isComparingOriginal = false
 
     private var activeEffect: EffectHandle? = null
 
@@ -85,8 +106,13 @@ class MainActivity : AppCompatActivity() {
                     screenBlit?.release()
                     screenBlit = null
                     engine.releaseGpu()
+                    surfaceTexture?.setOnFrameAvailableListener(null)
                     surfaceTexture?.release()
                     surfaceTexture = null
+                    if (oesTextureId != 0) {
+                        GLES30.glDeleteTextures(1, intArrayOf(oesTextureId), 0)
+                        oesTextureId = 0
+                    }
                 }
                 super.surfaceDestroyed(holder)
             }
@@ -164,114 +190,165 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Top effect selector bar (scrollable pills, status-bar inset safe, active highlight)
-        val effectScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            clipToPadding = false
-            setPadding(dp(12), dp(12), dp(12), dp(8))
-        }
-        val effectBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        effectScroll.addView(effectBar)
-
-        val effectSpecs = listOf(
-            "None" to null,
-            "2D Sticker" to """{"version":1,"name":"2D Sticker","nodes":[{"id":"s1","type":"sprite_2d","anchor":"forehead","scale":1.1,"enabled":true}],"triggers":[]}""",
-            "Makeup" to """{"version":1,"name":"Makeup","nodes":[{"id":"m1","type":"makeup","anchor":"mouth","opacity":0.75,"enabled":true}],"triggers":[]}""",
-            "3D Glasses" to """{"version":1,"name":"3D Glasses","nodes":[{"id":"a1","type":"accessory_3d","anchor":"eye_bridge","scale":1.05,"depth_occlusion":true,"enabled":true}],"triggers":[]}"""
-        )
-        val effectButtons = mutableListOf<TextView>()
-        var selectedEffectIdx = 0
-        fun refreshEffectPills() {
-            effectButtons.forEachIndexed { idx, tv ->
-                val active = idx == selectedEffectIdx
-                tv.background = pillBg(
-                    if (active) 0xFF38BDF8.toInt() else 0x88141822.toInt(),
-                    if (active) 0xFF7DD3FC.toInt() else 0x44FFFFFF
+        fun applyBeautyToEngine() {
+            if (isComparingOriginal || !masterBeautyOn) {
+                engine.setBeauty(BeautyConfig())
+                glView.queueEvent {
+                    activeEffect?.let { engine.setEffectParam(it, "opacity", 0f) }
+                }
+            } else {
+                engine.setBeauty(
+                    BeautyConfig(
+                        skinSmooth = smoothVal,
+                        faceSlim = slimVal,
+                        eyeEnlarge = eyeVal,
+                        noseSlim = noseVal,
+                        chinLength = chinVal,
+                        whiten = whitenVal,
+                        rosy = rosyVal,
+                        acne = acneVal,
+                        clarity = clarityVal,
+                        sharpen = sharpenVal,
+                        face3d = face3dVal,
+                        brightEye = brightEyeVal,
+                        teethWhiten = teethVal,
+                        darkCircle = darkCircleVal,
+                        wrinkles = wrinklesVal
+                    )
                 )
-                tv.setTextColor(if (active) 0xFF0B1120.toInt() else 0xFFFFFFFF.toInt())
-            }
-        }
-        effectSpecs.forEachIndexed { idx, (label, json) ->
-            val pill = TextView(this).apply {
-                text = label
-                textSize = 12f
-                maxLines = 1
-                gravity = Gravity.CENTER
-                setPadding(dp(14), dp(8), dp(14), dp(8))
-                setOnClickListener {
-                    selectedEffectIdx = idx
-                    refreshEffectPills()
-                    glView.queueEvent {
-                        activeEffect?.let { engine.unloadEffect(it) }
-                        activeEffect = null
-                        if (json != null) {
-                            val f = File(cacheDir, "${label.replace(" ", "_")}.far")
-                            f.writeText(json)
-                            activeEffect = engine.loadEffect(f.absolutePath)
-                        }
-                    }
+                glView.queueEvent {
+                    val op = if (activeMakeupPreset == 0) 0f else makeupOpacity
+                    activeEffect?.let { engine.setEffectParam(it, "opacity", op) }
                 }
             }
-            val lpBtn = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                marginEnd = dp(8)
-            }
-            effectBar.addView(pill, lpBtn)
-            effectButtons.add(pill)
         }
-        refreshEffectPills()
+
+        // Top utility bar (Flip Camera)
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(8))
+        }
+        val flipBtn = TextView(this).apply {
+            text = "Flip Camera"
+            textSize = 12f
+            setTextColor(0xFFFFFFFF.toInt())
+            background = pillBg(0x88141822.toInt(), 0x44FFFFFF)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setOnClickListener {
+                isFrontCamera = !isFrontCamera
+                bindCamera()
+            }
+        }
+        topBar.addView(flipBtn, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
 
         val topLp = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.TOP
         )
-        root.addView(effectScroll, topLp)
+        root.addView(topBar, topLp)
 
-        // Bottom FaceUnity-style compact beauty dock (single active slider + horizontal tabs)
+        // Bottom FaceUnity-style Beauty Sheet
         val bottomWrapper = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(8), dp(12), dp(12))
+            setPadding(dp(8), dp(4), dp(8), dp(10))
         }
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = pillBg(0xAA10131C.toInt(), 0x33FFFFFF, radiusDp = 20)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = pillBg(0xDD141318.toInt(), 0x26FFFFFF, radiusDp = 22)
         }
 
+        // Sheet Header: Compare | On | Looks | Save
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(8))
         }
-        val activeLabel = TextView(this).apply {
-            setTextColor(0xFFFFFFFF.toInt())
-            textSize = 13f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val resetBtn = TextView(this).apply {
-            text = "Reset"
+        val compareBtn = TextView(this).apply {
+            text = "Compare"
             textSize = 11f
             setTextColor(0xFFE2E8F0.toInt())
-            background = pillBg(0x44FFFFFF, 0x33FFFFFF, radiusDp = 12)
-            setPadding(dp(10), dp(4), dp(10), dp(4))
+            background = pillBg(0x33FFFFFF, 0x22FFFFFF, radiusDp = 14)
+            setPadding(dp(10), dp(5), dp(10), dp(5))
+            setOnTouchListener { v, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        isComparingOriginal = true
+                        v.background = pillBg(0xFFEAB308.toInt(), 0xFFFACC15.toInt(), radiusDp = 14)
+                        setTextColor(0xFF141318.toInt())
+                        applyBeautyToEngine()
+                        glView.requestRender()
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        isComparingOriginal = false
+                        v.background = pillBg(0x33FFFFFF, 0x22FFFFFF, radiusDp = 14)
+                        setTextColor(0xFFE2E8F0.toInt())
+                        applyBeautyToEngine()
+                        glView.requestRender()
+                        true
+                    }
+                    else -> false
+                }
+            }
         }
-        headerRow.addView(activeLabel)
-        headerRow.addView(resetBtn)
+        val onToggleBtn = TextView(this).apply {
+            text = "On"
+            textSize = 11f
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+        }
+        val sheetTitle = TextView(this).apply {
+            text = "Looks"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val saveBtn = TextView(this).apply {
+            text = "Save"
+            textSize = 12f
+            setTextColor(0xFFFACC15.toInt())
+            setPadding(dp(10), dp(5), dp(6), dp(5))
+        }
+        headerRow.addView(compareBtn, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(6) })
+        headerRow.addView(onToggleBtn)
+        headerRow.addView(sheetTitle)
+        headerRow.addView(saveBtn)
         panel.addView(headerRow)
+
+        // Looks Preset Row (Default, Look 1, Look 2, Look 3)
+        val looksRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(8))
+        }
+        panel.addView(looksRow)
+
+        // Active Tool Label + SeekBar
+        val activeLabel = TextView(this).apply {
+            setTextColor(0xFFE2E8F0.toInt())
+            textSize = 12f
+            setPadding(dp(4), 0, dp(4), 0)
+        }
+        panel.addView(activeLabel)
 
         val seekBar = SeekBar(this).apply {
             max = 100
-            progressTintList = ColorStateList.valueOf(0xFF38BDF8.toInt())
+            progressTintList = ColorStateList.valueOf(0xFFEAB308.toInt())
             thumbTintList = ColorStateList.valueOf(0xFFFFFFFF.toInt())
-            setPadding(dp(4), dp(10), dp(4), dp(10))
+            setPadding(dp(4), dp(6), dp(4), dp(8))
         }
         panel.addView(seekBar)
 
+        // Circular Tool Strip
         val tabScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
@@ -283,86 +360,284 @@ class MainActivity : AppCompatActivity() {
         tabScroll.addView(tabRow)
         panel.addView(tabScroll)
 
-        data class BeautyTab(
+        // Bottom Category Tabs (Beauty | Reshape | Makeup)
+        val categoryRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10), 0, dp(2))
+        }
+        panel.addView(categoryRow)
+
+        data class ParamTab(
+            val category: Int, // 0=Beauty, 1=Reshape, 2=Makeup
             val shortName: String,
             val fullName: String,
+            val badge: String,
+            val bidirectional: Boolean = false,
+            val isReset: Boolean = false,
             val getter: () -> Float,
             val setter: (Float) -> Unit
         )
-        val tabs = listOf(
-            BeautyTab("Smooth", "Skin Smooth", { smoothVal }, { smoothVal = it }),
-            BeautyTab("Slim", "Face Slim", { slimVal }, { slimVal = it }),
-            BeautyTab("Eyes", "Eye Enlarge", { eyeVal }, { eyeVal = it }),
-            BeautyTab("Whiten", "Whiten", { whitenVal }, { whitenVal = it })
+
+        fun loadMakeupPreset(presetIdx: Int) {
+            activeMakeupPreset = presetIdx
+            val json = when (presetIdx) {
+                1 -> """{"version":1,"name":"Rose Makeup","nodes":[{"id":"m1","type":"makeup","anchor":"mouth","opacity":$makeupOpacity,"color":"#D9536F","enabled":true}],"triggers":[]}"""
+                2 -> """{"version":1,"name":"Glam Makeup","nodes":[{"id":"m1","type":"makeup","anchor":"mouth","opacity":$makeupOpacity,"color":"#B81D3A","enabled":true}],"triggers":[]}"""
+                else -> null
+            }
+            glView.queueEvent {
+                activeEffect?.let { engine.unloadEffect(it) }
+                activeEffect = null
+                if (json != null) {
+                    val f = File(cacheDir, "makeup_preset_$presetIdx.far")
+                    f.writeText(json)
+                    activeEffect = engine.loadEffect(f.absolutePath)
+                }
+            }
+        }
+
+        fun applyLookPreset(idx: Int) {
+            activeLookIdx = idx
+            // Only "Fine" is active while tuning tools one-by-one; all other tools stay 0.
+            acneVal = 0f; whitenVal = 0f; rosyVal = 0f
+            clarityVal = 0f; sharpenVal = 0f; face3dVal = 0f
+            brightEyeVal = 0f; teethVal = 0f; darkCircleVal = 0f; wrinklesVal = 0f
+            smoothVal = when (idx) {
+                0 -> 0.55f
+                1 -> 0.70f
+                2 -> 0.85f
+                3 -> 1.00f
+                else -> 0.55f
+            }
+        }
+
+        val prefs = getSharedPreferences("xebra_beauty_prefs_v2", MODE_PRIVATE)
+        if (prefs.getBoolean("saved", false)) {
+            smoothVal = prefs.getFloat("smooth", 0.55f)
+        } else {
+            applyLookPreset(0)
+        }
+
+        val allTabs = listOf(
+            ParamTab(0, "Recover", "Recover Beauty", "↺", false, true, { 0f }, {}),
+            ParamTab(0, "Fine", "Fine Smooth", "✦", false, false, { smoothVal }, { smoothVal = it }),
+            ParamTab(0, "Acne", "Acne / Pore", "◌", false, false, { acneVal }, { acneVal = it }),
+            ParamTab(0, "Whiten", "Whiten", "☀", false, false, { whitenVal }, { whitenVal = it }),
+            ParamTab(0, "Rosy", "Rosy", "✿", false, false, { rosyVal }, { rosyVal = it }),
+            ParamTab(0, "Clarity", "Clarity", "◈", false, false, { clarityVal }, { clarityVal = it }),
+            ParamTab(0, "Sharpen", "Sharpen", "△", false, false, { sharpenVal }, { sharpenVal = it }),
+            ParamTab(0, "Face", "3D Face Light", "◐", false, false, { face3dVal }, { face3dVal = it }),
+            ParamTab(0, "Bright Eye", "Bright Eye", "◉", false, false, { brightEyeVal }, { brightEyeVal = it }),
+            ParamTab(0, "Teeth", "Teeth Whiten", "◡", false, false, { teethVal }, { teethVal = it }),
+            ParamTab(0, "Dark Circle", "Dark Circle", "◠", false, false, { darkCircleVal }, { darkCircleVal = it }),
+            ParamTab(0, "Wrinkles", "Wrinkles", "≈", false, false, { wrinklesVal }, { wrinklesVal = it }),
+
+            ParamTab(1, "Slim", "Face Slim", "◇", false, false, { slimVal }, { slimVal = it }),
+            ParamTab(1, "Eyes", "Eye Enlarge", "◉", false, false, { eyeVal }, { eyeVal = it }),
+            ParamTab(1, "Nose", "Nose Slim", "△", false, false, { noseVal }, { noseVal = it }),
+            ParamTab(1, "Chin", "Chin Length", "▽", true, false, { chinVal }, { chinVal = it }),
+
+            ParamTab(2, "Off", "Makeup Off", "✕", false, false, { 0f }, { loadMakeupPreset(0) }),
+            ParamTab(2, "Rose", "Rose Makeup", "❀", false, false, { if (activeMakeupPreset == 1) makeupOpacity else 0f }, {
+                makeupOpacity = it
+                if (activeMakeupPreset != 1) loadMakeupPreset(1)
+            }),
+            ParamTab(2, "Glam", "Studio Glam", "★", false, false, { if (activeMakeupPreset == 2) makeupOpacity else 0f }, {
+                makeupOpacity = it
+                if (activeMakeupPreset != 2) loadMakeupPreset(2)
+            })
         )
-        var selectedTabIdx = 0
-        val tabViews = mutableListOf<TextView>()
+
+        var selectedCategory = 0
+        var selectedTab: ParamTab = allTabs[1] // Fine
+        val categoryNames = listOf("Beauty", "Reshape", "Makeup")
+        val categoryViews = mutableListOf<TextView>()
+        val lookNames = listOf("Default", "Look 1", "Look 2", "Look 3")
+        val lookViews = mutableListOf<TextView>()
+
+        data class ToolHolder(
+            val container: LinearLayout,
+            val circle: TextView,
+            val label: TextView
+        )
+        val tabViews = mutableMapOf<ParamTab, ToolHolder>()
 
         fun syncUiFromState() {
-            val cur = tabs[selectedTabIdx]
-            val pct = (cur.getter() * 100).toInt()
-            activeLabel.text = "${cur.fullName}: $pct%"
-            if (seekBar.progress != pct) {
-                seekBar.progress = pct
-            }
-            tabViews.forEachIndexed { idx, tv ->
-                val active = idx == selectedTabIdx
-                val t = tabs[idx]
-                val tPct = (t.getter() * 100).toInt()
-                tv.text = "${t.shortName} $tPct%"
+            onToggleBtn.text = if (masterBeautyOn) "On" else "Off"
+            onToggleBtn.background = pillBg(
+                if (masterBeautyOn) 0xFFEAB308.toInt() else 0x33FFFFFF,
+                if (masterBeautyOn) 0xFFFACC15.toInt() else 0x22FFFFFF,
+                radiusDp = 14
+            )
+            onToggleBtn.setTextColor(if (masterBeautyOn) 0xFF141318.toInt() else 0xFFE2E8F0.toInt())
+
+            looksRow.visibility = if (selectedCategory == 0) View.VISIBLE else View.GONE
+            sheetTitle.text = categoryNames[selectedCategory]
+            lookViews.forEachIndexed { idx, tv ->
+                val active = idx == activeLookIdx
                 tv.background = pillBg(
-                    if (active) 0xFF38BDF8.toInt() else 0x33FFFFFF,
-                    if (active) 0xFF7DD3FC.toInt() else 0x22FFFFFF,
-                    radiusDp = 14
+                    if (active) 0x33EAB308 else 0x22FFFFFF,
+                    if (active) 0xFFFACC15.toInt() else 0x22FFFFFF,
+                    radiusDp = 16
                 )
-                tv.setTextColor(if (active) 0xFF0B1120.toInt() else 0xFFFFFFFF.toInt())
+                tv.setTextColor(if (active) 0xFFFACC15.toInt() else 0xFFE2E8F0.toInt())
             }
+
+            val v = selectedTab.getter()
+            val pct = (v * 100).toInt()
+            activeLabel.text = "${selectedTab.fullName}: $pct%"
+            if (selectedTab.bidirectional) {
+                seekBar.max = 200
+                val target = (pct + 100).coerceIn(0, 200)
+                if (seekBar.progress != target) seekBar.progress = target
+            } else {
+                seekBar.max = 100
+                val target = pct.coerceIn(0, 100)
+                if (seekBar.progress != target) seekBar.progress = target
+            }
+            seekBar.isEnabled = !selectedTab.isReset && !(selectedTab.category == 2 && selectedTab.shortName == "Off")
+
+            categoryViews.forEachIndexed { idx, tv ->
+                val active = idx == selectedCategory
+                tv.setTextColor(if (active) 0xFFFACC15.toInt() else 0xFF94A3B8.toInt())
+            }
+            tabViews.forEach { (tab, holder) ->
+                val visible = tab.category == selectedCategory
+                holder.container.visibility = if (visible) View.VISIBLE else View.GONE
+                val active = if (tab.category == 2) {
+                    (tab.shortName == "Off" && activeMakeupPreset == 0) ||
+                    (tab.shortName == "Rose" && activeMakeupPreset == 1) ||
+                    (tab.shortName == "Glam" && activeMakeupPreset == 2)
+                } else {
+                    tab == selectedTab
+                }
+                val hasValue = !tab.isReset && kotlin.math.abs(tab.getter()) > 0.01f
+                holder.circle.background = pillBg(
+                    if (active) 0xFFEAB308.toInt() else 0x26FFFFFF,
+                    if (active) 0xFFFACC15.toInt() else if (hasValue) 0xFF38BDF8.toInt() else 0x22FFFFFF,
+                    radiusDp = 22
+                )
+                holder.circle.setTextColor(if (active) 0xFF141318.toInt() else 0xFFFFFFFF.toInt())
+                holder.label.setTextColor(if (active) 0xFFFACC15.toInt() else 0xFFE2E8F0.toInt())
+            }
+        }
+
+        onToggleBtn.setOnClickListener {
+            masterBeautyOn = !masterBeautyOn
+            syncUiFromState()
+            applyBeautyToEngine()
+        }
+
+        saveBtn.setOnClickListener {
+            prefs.edit()
+                .putBoolean("saved", true)
+                .putFloat("smooth", smoothVal)
+                .putFloat("acne", acneVal)
+                .putFloat("whiten", whitenVal)
+                .putFloat("rosy", rosyVal)
+                .putFloat("clarity", clarityVal)
+                .putFloat("sharpen", sharpenVal)
+                .putFloat("face3d", face3dVal)
+                .putFloat("brightEye", brightEyeVal)
+                .putFloat("teeth", teethVal)
+                .putFloat("darkCircle", darkCircleVal)
+                .putFloat("wrinkles", wrinklesVal)
+                .apply()
+            Toast.makeText(this, "Beauty preset saved", Toast.LENGTH_SHORT).show()
+        }
+
+        lookNames.forEachIndexed { idx, name ->
+            val tv = TextView(this).apply {
+                text = name
+                textSize = 11f
+                gravity = Gravity.CENTER
+                setPadding(dp(12), dp(6), dp(12), dp(6))
+                setOnClickListener {
+                    applyLookPreset(idx)
+                    syncUiFromState()
+                    applyBeautyToEngine()
+                }
+            }
+            looksRow.addView(tv, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+            lookViews.add(tv)
         }
 
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                tabs[selectedTabIdx].setter(p / 100f)
+                val value = if (selectedTab.bidirectional) (p - 100) / 100f else p / 100f
+                selectedTab.setter(value)
                 syncUiFromState()
-                engine.setBeauty(
-                    skinSmooth = smoothVal,
-                    faceSlim = slimVal,
-                    eyeEnlarge = eyeVal,
-                    whiten = whitenVal
-                )
+                applyBeautyToEngine()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        resetBtn.setOnClickListener {
-            smoothVal = 0f
-            slimVal = 0f
-            eyeVal = 0f
-            whitenVal = 0f
-            syncUiFromState()
-            engine.setBeauty(0f, 0f, 0f, 0f)
-        }
-
-        tabs.forEachIndexed { idx, _ ->
+        categoryNames.forEachIndexed { idx, name ->
             val tv = TextView(this).apply {
-                textSize = 12f
-                maxLines = 1
+                text = name
+                textSize = 13f
                 gravity = Gravity.CENTER
-                setPadding(dp(12), dp(7), dp(12), dp(7))
+                setPadding(dp(12), dp(4), dp(16), dp(4))
                 setOnClickListener {
-                    selectedTabIdx = idx
+                    selectedCategory = idx
+                    selectedTab = allTabs.first { it.category == idx && !it.isReset }
                     syncUiFromState()
                 }
             }
-            val lpTab = LinearLayout.LayoutParams(
+            categoryRow.addView(tv)
+            categoryViews.add(tv)
+        }
+
+        allTabs.forEach { tab ->
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(6), dp(2), dp(6), dp(2))
+            }
+            val circle = TextView(this).apply {
+                text = tab.badge
+                textSize = 16f
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+            }
+            val lbl = TextView(this).apply {
+                text = tab.shortName
+                textSize = 10f
+                maxLines = 1
+                gravity = Gravity.CENTER
+                setPadding(0, dp(4), 0, 0)
+            }
+            col.addView(circle)
+            col.addView(lbl)
+            col.setOnClickListener {
+                if (tab.isReset) {
+                    smoothVal = 0f; acneVal = 0f; whitenVal = 0f; rosyVal = 0f
+                    clarityVal = 0f; sharpenVal = 0f; face3dVal = 0f
+                    brightEyeVal = 0f; teethVal = 0f; darkCircleVal = 0f; wrinklesVal = 0f
+                } else {
+                    selectedTab = tab
+                    if (tab.category == 2) {
+                        when (tab.shortName) {
+                            "Off" -> loadMakeupPreset(0)
+                            "Rose" -> loadMakeupPreset(1)
+                            "Glam" -> loadMakeupPreset(2)
+                        }
+                    }
+                }
+                syncUiFromState()
+                applyBeautyToEngine()
+            }
+            tabRow.addView(col, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                marginEnd = dp(8)
-            }
-            tabRow.addView(tv, lpTab)
-            tabViews.add(tv)
+            ).apply { marginEnd = dp(4) })
+            tabViews[tab] = ToolHolder(col, circle, lbl)
         }
         syncUiFromState()
 
@@ -388,7 +663,7 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 bottomInset = insets.systemWindowInsetBottom
             }
-            effectScroll.setPadding(dp(12), topInset + dp(8), dp(12), dp(8))
+            topBar.setPadding(dp(12), topInset + dp(8), dp(12), dp(8))
             bottomWrapper.setPadding(dp(12), dp(8), dp(12), bottomInset + dp(10))
             insets
         }
@@ -463,8 +738,9 @@ class MainActivity : AppCompatActivity() {
                             val buf = FloatArray(468 * 3)
                             for (i in 0 until 468) {
                                 val p = pts[i].position
+                                val nx = p.x / uprightW
                                 // Front camera preview is mirrored horizontally -> 1.0f - x
-                                buf[i * 3] = 1.0f - (p.x / uprightW)
+                                buf[i * 3] = if (isFrontCamera) 1.0f - nx else nx
                                 buf[i * 3 + 1] = p.y / uprightH
                                 buf[i * 3 + 2] = p.z / uprightW
                             }
@@ -483,9 +759,31 @@ class MainActivity : AppCompatActivity() {
                     }
             }
 
+            val selector = if (isFrontCamera) {
+                CameraSelector.DEFAULT_FRONT_CAMERA
+            } else {
+                CameraSelector.DEFAULT_BACK_CAMERA
+            }
             provider.unbindAll()
-            provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, preview, analysis)
+            provider.bindToLifecycle(this, selector, preview, analysis)
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        glView.onResume()
+        if (surfaceTexture != null) {
+            startCameraIfPermitted()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        val providerFuture = ProcessCameraProvider.getInstance(this)
+        providerFuture.addListener({
+            runCatching { providerFuture.get().unbindAll() }
+        }, ContextCompat.getMainExecutor(this))
+        glView.onPause()
     }
 
     override fun onDestroy() {

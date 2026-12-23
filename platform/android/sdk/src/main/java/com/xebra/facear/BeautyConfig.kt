@@ -6,7 +6,16 @@ data class BeautyConfig(
     val eyeEnlarge: Float = 0f,
     val noseSlim: Float = 0f,
     val chinLength: Float = 0f,
-    val whiten: Float = 0f
+    val whiten: Float = 0f,
+    val rosy: Float = 0f,
+    val acne: Float = 0f,
+    val clarity: Float = 0f,
+    val sharpen: Float = 0f,
+    val face3d: Float = 0f,
+    val brightEye: Float = 0f,
+    val teethWhiten: Float = 0f,
+    val darkCircle: Float = 0f,
+    val wrinkles: Float = 0f
 )
 
 enum class PixelFormat(val code: Int) {

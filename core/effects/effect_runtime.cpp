@@ -132,6 +132,9 @@ EffectRenderPlan EffectRuntime::Evaluate(const tracking::TrackingResult* trackin
     active.scale = node.scale;
     active.opacity = Clamp(node.opacity * global_intensity, 0.0f, 1.0f);
     active.roll_rad = roll_rad;
+    for (int c = 0; c < 4; ++c) {
+      active.color_rgba[c] = node.color_rgba[c];
+    }
     active.depth_occlusion = node.depth_occlusion;
     plan.active_nodes.push_back(std::move(active));
   }

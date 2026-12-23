@@ -5,6 +5,7 @@
 #include "core/beauty/beauty_processor.h"
 #include "core/common/status.h"
 #include "core/effects/effect_runtime.h"
+#include "core/tracking/tracker_types.h"
 #include "gpu/gpu_device.h"
 
 #include <vector>
@@ -29,7 +30,8 @@ class RenderGraph {
       gpu::GpuDevice& device,
       const far_frame_t& in_frame,
       const beauty::BeautyFramePlan* beauty_plan = nullptr,
-      const std::vector<effects::EffectRenderPlan>* effect_plans = nullptr);
+      const std::vector<effects::EffectRenderPlan>* effect_plans = nullptr,
+      const tracking::TrackingResult* tracking = nullptr);
 
   /// Releases any pooled textures held by the graph and tears down `device` GPU resources.
   void ReleaseGpu(gpu::GpuDevice& device);

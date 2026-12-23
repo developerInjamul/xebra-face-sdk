@@ -13,13 +13,35 @@ namespace render {
 struct MeshVertex {
   float pos_xy[2] = {0.0f, 0.0f};
   float uv[2] = {0.0f, 0.0f};
+  float alpha = 1.0f;
 };
 
-/// Indexed canonical face mesh builder for UV-mapped PNG makeup & depth occlusion.
+struct ReshapeMeshData {
+  std::vector<MeshVertex> vertices;
+  std::vector<uint16_t> indices;
+};
+
+/// Indexed canonical face mesh builder for mesh-based reshape, UV makeup, and depth occlusion.
 class FaceMeshBuilder {
  public:
   static std::vector<MeshVertex> BuildVertices(const tracking::FaceTrackOutput& face);
   static const std::vector<uint16_t>& CanonicalIndices();
+  static const std::vector<uint16_t>& LipIndices();
+
+  /// Builds a 3-ring feathered lip mesh (outer border -> saturated mid-lip -> inner border)
+  /// so lipstick blends softly without jagged polygon edges or painting teeth.
+  static ReshapeMeshData BuildFeatheredLipMesh(const tracking::FaceTrackOutput& face);
+
+  /// Builds a high-density 2D screen-space triangle grid whose vertices are displaced by 468-pt landmarks.
+  /// Vertices outside the face contour have zero displacement (zero background distortion).
+  static ReshapeMeshData BuildReshapeGrid(const tracking::FaceTrackOutput& face,
+                                          float face_slim,
+                                          float eye_enlarge,
+                                          float nose_slim,
+                                          float chin_length,
+                                          float aspect,
+                                          uint32_t grid_cols = 48u,
+                                          uint32_t grid_rows = 64u);
 };
 
 }  // namespace render
